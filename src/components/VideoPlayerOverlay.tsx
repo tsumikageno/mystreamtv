@@ -33,6 +33,7 @@ interface VideoPlayerOverlayProps {
   proxyEnabled: boolean;
   proxyBaseUrl: string;
   isFavorite: boolean;
+  onPlaybackStateChange: (isPlaying: boolean) => void;
   canSwitchPrev: boolean;
   canSwitchNext: boolean;
   onToggleFavorite: (channelId: string) => void;
@@ -52,6 +53,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   proxyEnabled,
   proxyBaseUrl,
   isFavorite,
+  onPlaybackStateChange,
   canSwitchPrev,
   canSwitchNext,
   onToggleFavorite,
@@ -150,6 +152,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     (failure: PlaybackErrorInfo) => {
       setIsBuffering(false);
       setIsPlaying(false);
+      onPlaybackStateChange(false);
 
       if (!autoAdvanceOnError) {
         setErrorInfo(failure);
@@ -176,7 +179,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       setErrorInfo(failure);
     },
-    [autoAdvanceOnError, canSwitchNext, channel.streams.length, onNextChannel, streamIndex]
+    [autoAdvanceOnError, canSwitchNext, channel.streams.length, onNextChannel, onPlaybackStateChange, streamIndex]
   );
 
   // Attach HLS.js or native HTML5 playback
@@ -508,12 +511,20 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         controls={false}
         onClick={isMini ? onExpand : togglePlayPause}
         onPlay={() => {
+          onPlaybackStateChange(true);
           setIsPlaying(true);
           setIsBuffering(false);
         }}
-        onPause={() => setIsPlaying(false)}
-        onWaiting={() => setIsBuffering(true)}
+        onPause={() => {
+          onPlaybackStateChange(false);
+          setIsPlaying(false);
+        }}
+        onWaiting={() => {
+          onPlaybackStateChange(false);
+          setIsBuffering(true);
+        }}
         onPlaying={() => {
+          onPlaybackStateChange(true);
           autoAdvanceFailureCountRef.current = 0;
           setIsBuffering(false);
           setIsPlaying(true);

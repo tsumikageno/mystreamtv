@@ -36,7 +36,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         type="button"
         onClick={() => onPlay(channel)}
         data-tv-focusable="true"
-        aria-label={`${isNowPlaying ? 'Now playing' : 'Play'} ${channel.name}${channel.hasOnlineStream ? ' (online)' : ''}`}
+        aria-label={`${isNowPlaying ? 'Now playing' : 'Play'} ${channel.name}${channel.sourceDisabled ? ' (source playlist disabled)' : channel.hasOnlineStream ? ' (online)' : ''}`}
         className="w-full h-full min-h-[148px] text-left p-4 pr-10 rounded-2xl flex flex-col justify-between gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -75,6 +75,12 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
           <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
             {streamCountLabel}
           </span>
+          {channel.sourceDisabled && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="text-amber-400 whitespace-nowrap shrink-0">Playlist disabled</span>
+            </>
+          )}
           {channel.isCustom && (
             <>
               <span aria-hidden="true">·</span>

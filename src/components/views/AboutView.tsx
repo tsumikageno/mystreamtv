@@ -90,7 +90,7 @@ export const AboutView: React.FC<AboutViewProps> = ({
   onOpenSettings,
 }) => {
   return (
-    <div className="max-w-5xl space-y-10 pb-4">
+    <div className="w-full space-y-10 pb-4">
       {/* Mini Landing Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-[#111111] border border-[#262626] p-8 sm:p-10 lg:p-12">
         <div

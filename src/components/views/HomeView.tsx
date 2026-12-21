@@ -11,6 +11,7 @@ interface HomeViewProps {
   favoriteChannels: PlayableChannel[];
   recommendedChannels: PlayableChannel[];
   favoriteSet: Set<string>;
+  nowPlayingChannelId: string | null;
   categories: RawCategory[];
   totalChannels: number;
   totalCountries: number;
@@ -30,6 +31,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   favoriteChannels,
   recommendedChannels,
   favoriteSet,
+  nowPlayingChannelId,
   categories,
   totalChannels,
   totalCountries,
@@ -83,6 +85,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <ChannelCard
                 key={channel.id}
                 channel={channel}
+                isNowPlaying={nowPlayingChannelId === channel.id}
                 isFavorite={favoriteSet.has(channel.id)}
                 onPlay={(ch) => onPlay(ch, filteredPreview)}
                 onToggleFavorite={onToggleFavorite}

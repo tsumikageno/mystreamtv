@@ -252,6 +252,26 @@ export default function App() {
     return map;
   }, [catalog, enabledCustomChannels]);
 
+  // Keep disabled custom channels addressable for Favorites and direct playback,
+  // without adding them back into Home or Live TV browsing.
+  const allCustomChannelById = useMemo(() => {
+    const map = new Map<string, PlayableChannel>();
+    for (const playlist of customPlaylists) {
+      for (const channel of playlist.channels) {
+        map.set(channel.id, channel);
+      }
+    }
+    return map;
+  }, [customPlaylists]);
+
+  const allChannelById = useMemo(() => {
+    const map = new Map(combinedChannelById);
+    for (const [id, channel] of allCustomChannelById) {
+      if (!map.has(id)) map.set(id, channel);
+    }
+    return map;
+  }, [combinedChannelById, allCustomChannelById]);
+
   const combinedCategories = useMemo((): RawCategory[] => {
     if (!catalog) return [];
     if (enabledCustomChannels.length === 0) return catalog.categories;
@@ -283,8 +303,8 @@ export default function App() {
 
   const activeChannel = useMemo(() => {
     if (!activeChannelId) return null;
-    return combinedChannelById.get(activeChannelId) || null;
-  }, [activeChannelId, combinedChannelById]);
+    return allChannelById.get(activeChannelId) || null;
+  }, [activeChannelId, allChannelById]);
 
   const activeQueueIndex = useMemo(() => {
     if (!activeChannelId) return -1;
@@ -377,9 +397,25 @@ export default function App() {
   const favoriteChannels = useMemo(() => {
     if (!catalog) return [];
     return favoriteIds
-      .map((id) => combinedChannelById.get(id))
+      .map((id) => {
+        const channel = allChannelById.get(id);
+        if (!channel?.isCustom) return channel;
+        const sourcePlaylist = customPlaylists.find((playlist) => playlist.id === channel.playlistId);
+        return sourcePlaylist && !sourcePlaylist.enabled
+          ? { ...channel, sourceDisabled: true }
+          : channel;
+      })
       .filter((ch): ch is PlayableChannel => Boolean(ch));
-  }, [catalog, combinedChannelById, favoriteIds]);
+  }, [catalog, allChannelById, customPlaylists, favoriteIds]);
+
+  const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length);
+
+  const handleClearUnavailableFavorites = useCallback(() => {
+    const availableIds = new Set(favoriteChannels.map((channel) => channel.id));
+    const next = favoriteIds.filter((id) => availableIds.has(id));
+    setFavoriteIds(next);
+    saveFavorites(next);
+  }, [favoriteChannels, favoriteIds]);
 
   const homeFavoriteChannels = useMemo(() => {
     if (!availabilityFilterActive) return favoriteChannels;
@@ -608,6 +644,8 @@ export default function App() {
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
               onBrowseLive={() => handleOpenLive('all')}
+              unavailableCount={unavailableFavoriteCount}
+              onClearUnavailable={handleClearUnavailableFavorites}
             />
           )}
 

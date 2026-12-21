@@ -29,7 +29,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         ? 'Live TV'
         : activeSection === 'favorites'
           ? 'Favorites'
-          : 'Settings';
+          : activeSection === 'about'
+            ? 'About'
+            : 'Settings';
 
   return (
     <header className="shrink-0 z-30 bg-[#111111] border-b border-[#262626]">

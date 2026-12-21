@@ -37,6 +37,7 @@ import { HomeView } from './components/views/HomeView';
 import { LiveTvView } from './components/views/LiveTvView';
 import { FavoritesView } from './components/views/FavoritesView';
 import { SettingsView } from './components/views/SettingsView';
+import { AboutView } from './components/views/AboutView';
 import { VideoPlayerOverlay } from './components/VideoPlayerOverlay';
 
 const PAGE_SIZE = 48;
@@ -75,6 +76,7 @@ export default function App() {
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
   const [playerMode, setPlayerMode] = useState<'full' | 'mini'>('full');
   const [focusProxyNonce, setFocusProxyNonce] = useState(0);
+  const [focusPlaylistsNonce, setFocusPlaylistsNonce] = useState(0);
 
   const fetchCatalog = useCallback(async (forceRefresh = false) => {
     setLoadError(null);
@@ -435,6 +437,11 @@ export default function App() {
     setFocusProxyNonce((n) => n + 1);
   }, []);
 
+  const handleOpenCustomPlaylists = useCallback(() => {
+    setActiveSection('settings');
+    setFocusPlaylistsNonce((n) => n + 1);
+  }, []);
+
   const hasActiveSearchOrFilter =
     Boolean(searchQuery.trim()) ||
     selectedCountry !== settings.defaultCountry ||
@@ -473,14 +480,14 @@ export default function App() {
           searchQuery={searchQuery}
           onSearchChange={(value) => {
             setSearchQuery(value);
-            if (activeSection === 'settings' && value.trim()) {
+            if ((activeSection === 'settings' || activeSection === 'about') && value.trim()) {
               setActiveSection('live');
             }
           }}
           selectedCountry={selectedCountry}
           onCountryChange={(code) => {
             setSelectedCountry(code);
-            if (activeSection === 'settings') {
+            if (activeSection === 'settings' || activeSection === 'about') {
               setActiveSection('live');
             }
           }}
@@ -555,6 +562,7 @@ export default function App() {
               favoritesCount={favoriteChannels.length}
               recentCount={recentChannels.length}
               focusProxyNonce={focusProxyNonce}
+              focusPlaylistsNonce={focusPlaylistsNonce}
               customPlaylists={customPlaylists}
               onAddPlaylist={handleAddPlaylist}
               onUpdatePlaylist={handleUpdatePlaylist}
@@ -563,6 +571,21 @@ export default function App() {
               onClearCacheAndReload={() => void fetchCatalog(true)}
               onClearRecent={handleClearRecent}
               onClearFavorites={handleClearFavorites}
+            />
+          )}
+
+          {activeSection === 'about' && (
+            <AboutView
+              totalChannels={combinedChannels.length}
+              totalCountries={catalog.countries.length}
+              onlineChannelCount={catalog.availability.onlineChannelCount}
+              availabilityLoaded={catalog.availability.loaded}
+              onBrowseLive={() => handleOpenLive('all')}
+              onOpenCustomPlaylists={handleOpenCustomPlaylists}
+              onOpenSettings={() => {
+                setActiveSection('settings');
+                scrollMainToTop();
+              }}
             />
           )}
         </main>

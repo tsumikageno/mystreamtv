@@ -6,6 +6,8 @@ import {
   Settings,
   X,
   ChevronLeft,
+  ChevronRight,
+  Info,
   LayoutGrid,
   Newspaper,
   Trophy,
@@ -352,15 +354,57 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
 
-        {/* Pinned Footer (hidden when collapsed) */}
-        {!collapsed && (
-          <div className="px-4 py-3.5 border-t border-[#262626] text-xs text-[#A1A1AA] shrink-0">
-            <p className="font-medium text-[#FFFFFF]/85 mb-0.5 truncate">
-              Public Broadcast Guide
-            </p>
-            <p className="truncate">Data from iptv-org directory</p>
-          </div>
-        )}
+        {/* Pinned Footer Link -> About Mini Landing Page */}
+        <div className={`border-t border-[#262626] shrink-0 ${collapsed ? 'p-2.5' : 'p-3'}`}>
+          <button
+            type="button"
+            onClick={() => handleSelectNav('about')}
+            data-tv-focusable="true"
+            data-testid="sidebar-about-btn"
+            title={collapsed ? 'About MyStreamTV' : undefined}
+            aria-label={collapsed ? 'About MyStreamTV' : undefined}
+            aria-current={activeSection === 'about' ? 'page' : undefined}
+            className={`relative w-full flex items-center rounded-xl transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              collapsed ? 'h-10 justify-center px-0' : 'justify-between gap-2.5 px-3 py-2.5 text-left'
+            } ${
+              activeSection === 'about'
+                ? 'bg-[#06B6D4]/15 text-[#22D3EE]'
+                : 'text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-[#1A1A1A]'
+            }`}
+          >
+            {activeSection === 'about' && (
+              <span
+                className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-[#06B6D4]"
+                aria-hidden="true"
+              />
+            )}
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Info
+                className={`w-4 h-4 shrink-0 ${
+                  activeSection === 'about' ? 'text-[#22D3EE]' : 'text-[#A1A1AA]'
+                }`}
+                aria-hidden={true}
+              />
+              {!collapsed && (
+                <span className="min-w-0">
+                  <span
+                    className={`block text-xs font-semibold truncate ${
+                      activeSection === 'about' ? 'text-[#22D3EE]' : 'text-[#FFFFFF]/90'
+                    }`}
+                  >
+                    About MyStreamTV
+                  </span>
+                  <span className="block text-[11px] text-[#A1A1AA] truncate">
+                    Overview, guide &amp; credits
+                  </span>
+                </span>
+              )}
+            </span>
+            {!collapsed && (
+              <ChevronRight className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden={true} />
+            )}
+          </button>
+        </div>
       </div>
     );
   };

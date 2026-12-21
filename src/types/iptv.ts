@@ -129,7 +129,7 @@ export interface LoadProgress {
   percent: number;
 }
 
-export type NavSection = 'home' | 'live' | 'favorites' | 'settings';
+export type NavSection = 'home' | 'live' | 'favorites' | 'settings' | 'about';
 
 export interface UserSettings {
   defaultCountry: string;

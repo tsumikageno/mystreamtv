@@ -21,6 +21,7 @@ interface SettingsViewProps {
   favoritesCount: number;
   recentCount: number;
   focusProxyNonce?: number;
+  focusPlaylistsNonce?: number;
   customPlaylists: CustomPlaylist[];
   onAddPlaylist: (playlist: CustomPlaylist) => { ok: boolean; error?: string };
   onUpdatePlaylist: (playlist: CustomPlaylist) => { ok: boolean; error?: string };
@@ -53,6 +54,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   favoritesCount,
   recentCount,
   focusProxyNonce = 0,
+  focusPlaylistsNonce = 0,
   customPlaylists,
   onAddPlaylist,
   onUpdatePlaylist,
@@ -77,6 +79,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       proxyUrlInputRef.current?.focus();
     }, 150);
   }, [focusProxyNonce]);
+
+  useEffect(() => {
+    if (focusPlaylistsNonce <= 0) return;
+    const el = document.getElementById('custom-playlists');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [focusPlaylistsNonce]);
 
   const flashNotice = (msg: string) => {
     setSavedNotice(msg);

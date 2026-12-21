@@ -29,6 +29,7 @@ interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
   mode: 'full' | 'mini';
   autoPlay: boolean;
+  autoAdvanceOnError: boolean;
   proxyEnabled: boolean;
   proxyBaseUrl: string;
   isFavorite: boolean;
@@ -47,6 +48,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   channel,
   mode,
   autoPlay,
+  autoAdvanceOnError,
   proxyEnabled,
   proxyBaseUrl,
   isFavorite,
@@ -64,6 +66,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const hideTimerRef = useRef<number | null>(null);
+  const autoAdvanceFailureCountRef = useRef(0);
+  const autoAdvanceInProgressRef = useRef(false);
 
   const [streamIndex, setStreamIndex] = useState(0);
   const [reloadNonce, setReloadNonce] = useState(0);
@@ -97,6 +101,11 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
   // Reset stream index when channel changes
   useEffect(() => {
+    if (autoAdvanceInProgressRef.current) {
+      autoAdvanceInProgressRef.current = false;
+    } else {
+      autoAdvanceFailureCountRef.current = 0;
+    }
     setStreamIndex(0);
     setErrorInfo(null);
     setResolvedQuality(null);
@@ -137,6 +146,39 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     };
   }, [isPlaying, errorInfo, isBuffering, scheduleHideControls]);
 
+  const handlePlaybackFailure = useCallback(
+    (failure: PlaybackErrorInfo) => {
+      setIsBuffering(false);
+      setIsPlaying(false);
+
+      if (!autoAdvanceOnError) {
+        setErrorInfo(failure);
+        return;
+      }
+
+      // Exhaust alternate URLs for this channel before moving to another channel.
+      if (streamIndex < channel.streams.length - 1) {
+        setErrorInfo(null);
+        setIsBuffering(true);
+        setStreamIndex((current) => current + 1);
+        return;
+      }
+
+      // Bound consecutive channel skips so a broken queue cannot loop forever.
+      if (canSwitchNext && autoAdvanceFailureCountRef.current < 5) {
+        autoAdvanceFailureCountRef.current += 1;
+        autoAdvanceInProgressRef.current = true;
+        setErrorInfo(null);
+        setIsBuffering(true);
+        onNextChannel();
+        return;
+      }
+
+      setErrorInfo(failure);
+    },
+    [autoAdvanceOnError, canSwitchNext, channel.streams.length, onNextChannel, streamIndex]
+  );
+
   // Attach HLS.js or native HTML5 playback
   useEffect(() => {
     const video = videoRef.current;
@@ -157,9 +199,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
     // Proactively report mixed-content error on HTTPS pages when effective URL is still HTTP
     if (pageProtocol === 'https:' && /^http:\/\//i.test(playbackUrl)) {
-      setIsBuffering(false);
-      setIsPlaying(false);
-      setErrorInfo(
+      handlePlaybackFailure(
         classifyPlaybackError({
           streamUrl: playbackUrl,
           pageProtocol,
@@ -187,9 +227,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
     const handleNativeError = () => {
       if (cancelled) return;
-      setIsBuffering(false);
-      setIsPlaying(false);
-      setErrorInfo(
+      handlePlaybackFailure(
         classifyPlaybackError({
           streamUrl: playbackUrl,
           pageProtocol,
@@ -226,9 +264,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         }
 
         const httpStatus = data.response?.code;
-        setIsBuffering(false);
-        setIsPlaying(false);
-        setErrorInfo(
+        handlePlaybackFailure(
           classifyPlaybackError({
             streamUrl: playbackUrl,
             pageProtocol,
@@ -253,9 +289,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       video.addEventListener('error', handleNativeError);
       video.addEventListener('loadedmetadata', attemptPlay, { once: true });
     } else {
-      setIsBuffering(false);
-      setIsPlaying(false);
-      setErrorInfo(
+      handlePlaybackFailure(
         classifyPlaybackError({
           streamUrl: playbackUrl,
           pageProtocol,
@@ -275,7 +309,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       video.removeAttribute('src');
       video.load();
     };
-  }, [activeStream, playbackUrl, autoPlay, reloadNonce]);
+  }, [activeStream, playbackUrl, autoPlay, reloadNonce, handlePlaybackFailure]);
 
   // Listen to browser fullscreen changes
   useEffect(() => {
@@ -480,6 +514,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         onPause={() => setIsPlaying(false)}
         onWaiting={() => setIsBuffering(true)}
         onPlaying={() => {
+          autoAdvanceFailureCountRef.current = 0;
           setIsBuffering(false);
           setIsPlaying(true);
           setErrorInfo(null);

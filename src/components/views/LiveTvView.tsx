@@ -9,6 +9,7 @@ interface LiveTvViewProps {
   visibleCount: number;
   onLoadMore: () => void;
   favoriteSet: Set<string>;
+  nowPlayingChannelId: string | null;
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
   activeFilterSummary: string | null;
@@ -22,6 +23,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   visibleCount,
   onLoadMore,
   favoriteSet,
+  nowPlayingChannelId,
   onPlay,
   onToggleFavorite,
   activeFilterSummary,
@@ -145,6 +147,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
               <ChannelCard
                 key={channel.id}
                 channel={channel}
+                isNowPlaying={nowPlayingChannelId === channel.id}
                 isFavorite={favoriteSet.has(channel.id)}
                 onPlay={(ch) => onPlay(ch, channels)}
                 onToggleFavorite={onToggleFavorite}

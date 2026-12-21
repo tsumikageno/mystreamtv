@@ -6,6 +6,7 @@ import { ChannelCard } from '../ChannelCard';
 
 interface FavoritesViewProps {
   channels: PlayableChannel[];
+  nowPlayingChannelId: string | null;
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
   onBrowseLive: () => void;
@@ -13,6 +14,7 @@ interface FavoritesViewProps {
 
 export const FavoritesView: React.FC<FavoritesViewProps> = ({
   channels,
+  nowPlayingChannelId,
   onPlay,
   onToggleFavorite,
   onBrowseLive,
@@ -97,6 +99,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             <ChannelCard
               key={channel.id}
               channel={channel}
+              isNowPlaying={nowPlayingChannelId === channel.id}
               isFavorite={true}
               onPlay={(ch) => onPlay(ch, channels)}
               onToggleFavorite={onToggleFavorite}

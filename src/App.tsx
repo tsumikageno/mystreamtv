@@ -78,6 +78,7 @@ export default function App() {
   // Active playback queue, channel & full/mini Picture-in-Picture mode
   const [activeQueue, setActiveQueue] = useState<PlayableChannel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+  const [isPlaybackPlaying, setIsPlaybackPlaying] = useState(false);
   const [playerMode, setPlayerMode] = useState<'full' | 'mini'>('full');
   const [focusProxyNonce, setFocusProxyNonce] = useState(0);
   const [focusPlaylistsNonce, setFocusPlaylistsNonce] = useState(0);
@@ -270,6 +271,7 @@ export default function App() {
   const handlePlayChannel = useCallback((channel: PlayableChannel, queue: PlayableChannel[]) => {
     setActiveQueue(queue.length > 0 ? queue : [channel]);
     setActiveChannelId(channel.id);
+    setIsPlaybackPlaying(false);
     setPlayerMode('full');
     setRecentIds((prev) => {
       const next = recordRecentId(prev, channel.id);
@@ -293,6 +295,7 @@ export default function App() {
     const nextIdx = (activeQueueIndex - 1 + activeQueue.length) % activeQueue.length;
     const nextChannel = activeQueue[nextIdx];
     setActiveChannelId(nextChannel.id);
+    setIsPlaybackPlaying(false);
     setRecentIds((prev) => {
       const next = recordRecentId(prev, nextChannel.id);
       saveRecent(next);
@@ -547,6 +550,7 @@ export default function App() {
               favoriteChannels={homeFavoriteChannels}
               recommendedChannels={recommendedChannels}
               favoriteSet={favoriteSet}
+              nowPlayingChannelId={isPlaybackPlaying ? activeChannelId : null}
               categories={combinedCategories}
               totalChannels={discoverableChannels.length}
               totalCountries={catalog.countries.length}
@@ -569,6 +573,7 @@ export default function App() {
               visibleCount={visibleCount}
               onLoadMore={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
               favoriteSet={favoriteSet}
+              nowPlayingChannelId={isPlaybackPlaying ? activeChannelId : null}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
               activeFilterSummary={activeFilterSummary}
@@ -583,6 +588,7 @@ export default function App() {
           {activeSection === 'favorites' && (
             <FavoritesView
               channels={filteredFavorites}
+              nowPlayingChannelId={isPlaybackPlaying ? activeChannelId : null}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
               onBrowseLive={() => handleOpenLive('all')}
@@ -643,6 +649,7 @@ export default function App() {
           proxyEnabled={settings.proxyEnabled}
           proxyBaseUrl={settings.proxyBaseUrl}
           isFavorite={favoriteSet.has(activeChannel.id)}
+          onPlaybackStateChange={setIsPlaybackPlaying}
           canSwitchPrev={activeQueue.length > 1}
           canSwitchNext={activeQueue.length > 1}
           onToggleFavorite={handleToggleFavorite}
@@ -652,6 +659,7 @@ export default function App() {
           onMinimize={() => setPlayerMode('mini')}
           onExpand={() => setPlayerMode('full')}
           onClose={() => {
+            setIsPlaybackPlaying(false);
             setActiveChannelId(null);
             setPlayerMode('full');
           }}

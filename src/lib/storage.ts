@@ -4,6 +4,7 @@ export const STORAGE_KEYS = {
   favorites: 'mystreamtv:favorites',
   recent: 'mystreamtv:recent',
   settings: 'mystreamtv:settings',
+  sidebarCollapsed: 'mystreamtv:sidebarCollapsed',
 } as const;
 
 export const MAX_RECENT_CHANNELS = 24;
@@ -118,6 +119,29 @@ export function saveSettings(
   if (!adapter) return;
   try {
     adapter.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function loadSidebarCollapsed(
+  adapter: StorageAdapter | null = getDefaultStorage()
+): boolean {
+  if (!adapter) return false;
+  try {
+    return adapter.getItem(STORAGE_KEYS.sidebarCollapsed) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+export function saveSidebarCollapsed(
+  collapsed: boolean,
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  if (!adapter) return;
+  try {
+    adapter.setItem(STORAGE_KEYS.sidebarCollapsed, collapsed ? 'true' : 'false');
   } catch {
     // Ignore storage quota errors
   }

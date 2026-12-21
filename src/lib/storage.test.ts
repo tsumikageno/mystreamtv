@@ -6,10 +6,12 @@ import {
   loadFavorites,
   loadRecent,
   loadSettings,
+  loadSidebarCollapsed,
   recordRecentId,
   saveFavorites,
   saveRecent,
   saveSettings,
+  saveSidebarCollapsed,
   toggleFavoriteId,
   type StorageAdapter,
 } from './storage';
@@ -64,4 +66,13 @@ test('settings load defaults and persist updates', () => {
   const custom = { defaultCountry: 'US', defaultLanguage: 'eng', autoPlay: false };
   saveSettings(custom, store);
   assert.deepEqual(loadSettings(store), custom);
+});
+
+test('sidebar collapsed state defaults to false and persists changes', () => {
+  const store = createMemoryStorage();
+  assert.equal(loadSidebarCollapsed(store), false);
+  saveSidebarCollapsed(true, store);
+  assert.equal(loadSidebarCollapsed(store), true);
+  saveSidebarCollapsed(false, store);
+  assert.equal(loadSidebarCollapsed(store), false);
 });

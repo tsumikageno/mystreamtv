@@ -24,7 +24,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
 
   return (
     <article
-      className={`group relative bg-[#111827] border border-[#1F2937] rounded-2xl transition-colors hover:bg-[#1E293B] hover:border-[#334155] ${
+      className={`group relative bg-[#111111] border border-[#262626] rounded-2xl transition-colors hover:bg-[#1A1A1A] hover:border-[#3A3A3A] ${
         layout === 'row' ? 'w-[260px] sm:w-[276px] shrink-0' : 'w-full'
       }`}
     >
@@ -33,13 +33,13 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         onClick={() => onPlay(channel)}
         data-tv-focusable="true"
         aria-label={`Play ${channel.name}`}
-        className="w-full text-left p-4 pr-10 rounded-2xl flex flex-col gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+        className="w-full text-left p-4 pr-10 rounded-2xl flex flex-col gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
             <ChannelLogo name={channel.name} logoUrl={channel.logoUrl} seed={channel.id} size="md" />
             <span
-              className="absolute inset-0 rounded-xl bg-[#0B0F17]/65 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center text-[#22D3EE]"
+              className="absolute inset-0 rounded-xl bg-black/70 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center text-[#22D3EE]"
               aria-hidden="true"
             >
               <Play className="w-6 h-6 fill-current" />
@@ -47,10 +47,10 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-[15px] font-semibold text-[#F8FAFC] leading-snug truncate">
+            <h3 className="font-display text-[15px] font-semibold text-[#FFFFFF] leading-snug truncate">
               {channel.name}
             </h3>
-            <p className="mt-1 text-xs text-[#94A3B8] truncate">
+            <p className="mt-1 text-xs text-[#A1A1AA] truncate">
               {channel.countryFlag ? `${channel.countryFlag} ` : ''}
               {channel.countryName}
             </p>
@@ -58,8 +58,8 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         </div>
 
         {/* Unboxed metadata footer with subtle typographic separators */}
-        <div className="flex items-center gap-2 text-xs text-[#94A3B8] border-t border-[#1F2937] pt-3 min-w-0 pr-2">
-          <span className="truncate text-[#F8FAFC]/80">{primaryCategory}</span>
+        <div className="flex items-center gap-2 text-xs text-[#A1A1AA] border-t border-[#262626] pt-3 min-w-0 pr-2">
+          <span className="truncate text-[#FFFFFF]/80">{primaryCategory}</span>
           <span aria-hidden="true">·</span>
           <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
             {streamCountLabel}
@@ -84,10 +84,10 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             : `Add ${channel.name} to favorites`
         }
         aria-pressed={isFavorite}
-        className={`absolute top-2.5 right-2.5 p-2 rounded-xl transition-colors cursor-pointer ${
+        className={`absolute top-2.5 right-2.5 p-2 rounded-xl transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
           isFavorite
-            ? 'text-[#22D3EE] bg-[#06B6D4]/12 hover:bg-[#06B6D4]/20'
-            : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#0B0F17]/50'
+            ? 'text-[#22D3EE] bg-[#06B6D4]/15 hover:bg-[#06B6D4]/25'
+            : 'text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-black/60'
         }`}
       >
         <Star

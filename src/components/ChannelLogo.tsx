@@ -35,13 +35,13 @@ export const ChannelLogo: React.FC<ChannelLogoProps> = ({
         showImage
           ? {
               background:
-                'radial-gradient(circle at 50% 40%, #3B4961 0%, #243044 72%, #1B2434 100%)',
-              boxShadow: 'inset 0 0 0 1px rgba(248, 250, 252, 0.10)',
+                'radial-gradient(circle at 50% 40%, #3A3A3A 0%, #242424 72%, #1A1A1A 100%)',
+              boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
             }
           : {
-              background: `linear-gradient(135deg, hsl(${hue}, 42%, 18%) 0%, hsl(${hue}, 38%, 12%) 100%)`,
-              color: `hsl(${hue}, 82%, 78%)`,
-              boxShadow: `inset 0 0 0 1px hsla(${hue}, 65%, 52%, 0.28)`,
+              background: `linear-gradient(135deg, #242424 0%, #171717 100%)`,
+              color: `hsl(${hue}, 82%, 74%)`,
+              boxShadow: `inset 0 0 0 1px rgba(255, 255, 255, 0.08)`,
             }
       }
       aria-hidden="true"

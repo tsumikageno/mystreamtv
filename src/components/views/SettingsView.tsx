@@ -18,7 +18,7 @@ interface SettingsViewProps {
 }
 
 const SHORTCUTS = [
-  { keys: '↑ ↓ ← →', description: 'Move focus across channels and controls (D-pad)' },
+  { keys: '↑ ↓ ← →', description: 'Move focus across channels, sidebar, and controls (D-pad)' },
   { keys: 'Enter', description: 'Open focused channel or activate button' },
   { keys: '↑ / ↓ or PgUp / PgDn', description: 'Switch previous / next channel while playing' },
   { keys: 'Space', description: 'Play or pause the active broadcast' },
@@ -53,10 +53,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     <div className="max-w-4xl space-y-8">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FFFFFF]">
             Settings
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">
+          <p className="mt-1 text-sm text-[#A1A1AA]">
             Manage default filters, playback preferences, local data, and remote shortcuts.
           </p>
         </div>
@@ -72,16 +72,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </div>
 
       {/* Preferences */}
-      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl divide-y divide-[#1F2937]">
+      <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
         <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <label
               htmlFor="default-country"
-              className="block font-display text-base font-semibold text-[#F8FAFC]"
+              className="block font-display text-base font-semibold text-[#FFFFFF]"
             >
               Default Country Filter
             </label>
-            <p className="mt-0.5 text-sm text-[#94A3B8]">
+            <p className="mt-0.5 text-sm text-[#A1A1AA]">
               Applied automatically to Live TV when you open MyStreamTV.
             </p>
           </div>
@@ -93,7 +93,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               flashNotice('Default country saved');
             }}
             data-tv-focusable="true"
-            className="h-11 px-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm font-medium text-[#F8FAFC] w-full sm:w-[260px] cursor-pointer"
+            className="h-11 px-4 rounded-xl bg-[#1A1A1A] border border-[#262626] text-sm font-medium text-[#FFFFFF] w-full sm:w-[260px] cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             <option value="ALL">All Countries</option>
             {countries.map((country) => (
@@ -109,11 +109,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <div>
             <label
               htmlFor="default-language"
-              className="block font-display text-base font-semibold text-[#F8FAFC]"
+              className="block font-display text-base font-semibold text-[#FFFFFF]"
             >
               Default Language Filter
             </label>
-            <p className="mt-0.5 text-sm text-[#94A3B8]">
+            <p className="mt-0.5 text-sm text-[#A1A1AA]">
               Filter channels based on country broadcast languages.
             </p>
           </div>
@@ -125,7 +125,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               flashNotice('Default language saved');
             }}
             data-tv-focusable="true"
-            className="h-11 px-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm font-medium text-[#F8FAFC] w-full sm:w-[260px] cursor-pointer"
+            className="h-11 px-4 rounded-xl bg-[#1A1A1A] border border-[#262626] text-sm font-medium text-[#FFFFFF] w-full sm:w-[260px] cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             <option value="all">All Languages</option>
             {languages.map((code) => (
@@ -138,10 +138,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="p-6 flex items-center justify-between gap-4">
           <div>
-            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
               Auto-Play Streams
             </p>
-            <p className="mt-0.5 text-sm text-[#94A3B8]">
+            <p className="mt-0.5 text-sm text-[#A1A1AA]">
               Start playback immediately when selecting a channel.
             </p>
           </div>
@@ -155,12 +155,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onUpdateSettings({ ...settings, autoPlay: !settings.autoPlay });
               flashNotice(!settings.autoPlay ? 'Auto-play enabled' : 'Auto-play disabled');
             }}
-            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 ${
-              settings.autoPlay ? 'bg-[#06B6D4]' : 'bg-[#1E293B] border border-[#334155]'
+            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              settings.autoPlay ? 'bg-[#06B6D4]' : 'bg-[#1A1A1A] border border-[#262626]'
             }`}
           >
             <span
-              className={`block w-6 h-6 rounded-full bg-[#F8FAFC] shadow-sm transition-transform ${
+              className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
                 settings.autoPlay ? 'translate-x-7' : 'translate-x-1'
               }`}
             />
@@ -169,13 +169,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Catalog Cache & Device Data */}
-      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl divide-y divide-[#1F2937]">
+      <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
         <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">
+            <h2 className="font-display text-base font-semibold text-[#FFFFFF]">
               Channel Catalog Cache
             </h2>
-            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+            <p className="mt-0.5 text-sm text-[#A1A1AA] tabular-nums">
               {totalChannels.toLocaleString()} playable channels indexed ·{' '}
               {blockedCount.toLocaleString()} blocklisted IDs excluded
             </p>
@@ -184,7 +184,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             type="button"
             onClick={onClearCacheAndReload}
             data-tv-focusable="true"
-            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             <RefreshCw className="w-4 h-4" aria-hidden="true" />
             Clear Cache &amp; Reload
@@ -193,10 +193,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
               Recently Watched History
             </p>
-            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+            <p className="mt-0.5 text-sm text-[#A1A1AA] tabular-nums">
               {recentCount} {recentCount === 1 ? 'channel' : 'channels'} stored locally
             </p>
           </div>
@@ -210,7 +210,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   flashNotice('History cleared');
                 }}
                 data-tv-focusable="true"
-                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 Confirm Clear
               </button>
@@ -218,7 +218,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={() => setConfirmClearRecent(false)}
                 data-tv-focusable="true"
-                className="px-4 py-2 rounded-xl bg-[#1E293B] text-[#F8FAFC] text-sm font-medium cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#1A1A1A] border border-[#262626] text-[#FFFFFF] text-sm font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 Cancel
               </button>
@@ -229,7 +229,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               disabled={recentCount === 0}
               onClick={() => setConfirmClearRecent(true)}
               data-tv-focusable="true"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E293B] border border-[#334155] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#262626] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               Clear History
@@ -239,10 +239,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
         <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
               Saved Favorites
             </p>
-            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+            <p className="mt-0.5 text-sm text-[#A1A1AA] tabular-nums">
               {favoritesCount} {favoritesCount === 1 ? 'channel' : 'channels'} stored locally
             </p>
           </div>
@@ -256,7 +256,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   flashNotice('Favorites cleared');
                 }}
                 data-tv-focusable="true"
-                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 Confirm Clear
               </button>
@@ -264,7 +264,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 type="button"
                 onClick={() => setConfirmClearFavs(false)}
                 data-tv-focusable="true"
-                className="px-4 py-2 rounded-xl bg-[#1E293B] text-[#F8FAFC] text-sm font-medium cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-[#1A1A1A] border border-[#262626] text-[#FFFFFF] text-sm font-medium cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 Cancel
               </button>
@@ -275,7 +275,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               disabled={favoritesCount === 0}
               onClick={() => setConfirmClearFavs(true)}
               data-tv-focusable="true"
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E293B] border border-[#334155] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#262626] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               <Trash2 className="w-4 h-4" aria-hidden="true" />
               Clear Favorites
@@ -285,22 +285,22 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       </section>
 
       {/* Keyboard & TV Remote Shortcuts */}
-      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 space-y-4">
+      <section className="bg-[#111111] border border-[#262626] rounded-2xl p-6 space-y-4">
         <div className="flex items-center gap-2.5">
           <Keyboard className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
-          <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+          <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">
             Keyboard &amp; TV Remote Shortcuts
           </h2>
         </div>
 
-        <div className="divide-y divide-[#1F2937]">
+        <div className="divide-y divide-[#262626]">
           {SHORTCUTS.map((row) => (
             <div
               key={row.keys}
               className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
             >
-              <span className="text-sm text-[#94A3B8]">{row.description}</span>
-              <kbd className="font-mono text-xs font-medium text-[#22D3EE] bg-[#0B0F17] border border-[#1F2937] rounded-lg px-2.5 py-1.5 self-start sm:self-auto whitespace-nowrap">
+              <span className="text-sm text-[#A1A1AA]">{row.description}</span>
+              <kbd className="font-mono text-xs font-medium text-[#22D3EE] bg-[#000000] border border-[#262626] rounded-lg px-2.5 py-1.5 self-start sm:self-auto whitespace-nowrap">
                 {row.keys}
               </kbd>
             </div>

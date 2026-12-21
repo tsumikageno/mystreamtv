@@ -16,10 +16,12 @@ import {
   loadFavorites,
   loadRecent,
   loadSettings,
+  loadSidebarCollapsed,
   recordRecentId,
   saveFavorites,
   saveRecent,
   saveSettings,
+  saveSidebarCollapsed,
   toggleFavoriteId,
 } from './lib/storage';
 import { useDpadNavigation } from './hooks/useDpadNavigation';
@@ -48,6 +50,9 @@ export default function App() {
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites());
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
+  const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
+    loadSidebarCollapsed()
+  );
 
   const [activeSection, setActiveSection] = useState<NavSection>('home');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -95,6 +100,14 @@ export default function App() {
   }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, activeSection]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const handleToggleCollapse = useCallback(() => {
+    setSidebarCollapsed((prev) => {
+      const next = !prev;
+      saveSidebarCollapsed(next);
+      return next;
+    });
+  }, []);
 
   const handleToggleFavorite = useCallback((channelId: string) => {
     setFavoriteIds((prev) => {
@@ -266,6 +279,17 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleSelectCategory = useCallback(
+    (categoryId: string) => {
+      setSelectedCategory(categoryId);
+      if (activeSection !== 'live' && activeSection !== 'favorites') {
+        setActiveSection('live');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeSection]
+  );
+
   const hasActiveSearchOrFilter =
     Boolean(searchQuery.trim()) ||
     selectedCountry !== settings.defaultCountry ||
@@ -280,7 +304,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#0B0F17] text-[#F8FAFC] flex">
+    <div className="min-h-screen w-full bg-[#000000] text-[#FFFFFF] flex">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(section) => {
@@ -289,6 +313,11 @@ export default function App() {
         }}
         totalChannels={catalog.channels.length}
         favoritesCount={favoriteChannels.length}
+        categories={catalog.categories}
+        selectedCategory={selectedCategory}
+        onSelectCategory={handleSelectCategory}
+        isCollapsed={sidebarCollapsed}
+        onToggleCollapse={handleToggleCollapse}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
@@ -310,20 +339,11 @@ export default function App() {
               setActiveSection('live');
             }
           }}
-          selectedCategory={selectedCategory}
-          onCategoryChange={(catId) => {
-            setSelectedCategory(catId);
-            if (activeSection !== 'live' && activeSection !== 'favorites') {
-              setActiveSection('live');
-            }
-          }}
-          categories={catalog.categories}
           countries={catalog.countries}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          showFilterBar={activeSection !== 'settings'}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1600px] w-full mx-auto">
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full">
           {activeSection === 'home' && (
             <HomeView
               featured={featuredChannel}

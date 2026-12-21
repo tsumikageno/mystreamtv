@@ -399,7 +399,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
           aria-live="polite"
         >
           <Loader2 className="w-12 h-12 text-[#22D3EE] animate-spin" aria-hidden="true" />
-          <span className="text-sm font-medium text-[#F8FAFC]/90 bg-black/55 px-4 py-1.5 rounded-full">
+          <span className="text-sm font-medium text-[#FFFFFF]/90 bg-black/70 px-4 py-1.5 rounded-full">
             Tuning {channel.name}...
           </span>
         </div>
@@ -407,24 +407,24 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       {/* Graceful Error Overlay */}
       {errorInfo && (
-        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#0B0F17]/92 backdrop-blur-sm p-6">
-          <div className="w-full max-w-lg bg-[#111827] border border-[#1F2937] rounded-3xl p-7 sm:p-8 text-center flex flex-col items-center shadow-2xl">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-[#000000]/92 backdrop-blur-sm p-6">
+          <div className="w-full max-w-lg bg-[#111111] border border-[#262626] rounded-3xl p-7 sm:p-8 text-center flex flex-col items-center shadow-2xl">
             <div className="w-14 h-14 rounded-2xl bg-amber-500/12 border border-amber-500/30 flex items-center justify-center text-amber-400 mb-5">
               <AlertTriangle className="w-7 h-7" aria-hidden="true" />
             </div>
 
-            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC] mb-2">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-[#FFFFFF] mb-2">
               {errorInfo.title}
             </h2>
-            <p className="text-sm text-[#94A3B8] leading-relaxed mb-2">{errorInfo.message}</p>
-            <p className="text-xs text-[#94A3B8]/80 leading-relaxed mb-6">{errorInfo.hint}</p>
+            <p className="text-sm text-[#A1A1AA] leading-relaxed mb-2">{errorInfo.message}</p>
+            <p className="text-xs text-[#A1A1AA]/80 leading-relaxed mb-6">{errorInfo.hint}</p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
               {hasMultipleStreams && (
                 <button
                   type="button"
                   onClick={tryNextStream}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] font-semibold text-sm transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer"
                 >
                   <SkipForward className="w-4 h-4" aria-hidden="true" />
                   Try Next Stream ({streamIndex + 1}/{channel.streams.length})
@@ -436,8 +436,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 onClick={() => setReloadNonce((n) => n + 1)}
                 className={`inline-flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
                   hasMultipleStreams
-                    ? 'bg-[#1E293B] border border-[#334155] text-[#F8FAFC] hover:bg-[#334155]'
-                    : 'bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17]'
+                    ? 'bg-[#1A1A1A] border border-[#262626] text-[#FFFFFF] hover:bg-[#262626]'
+                    : 'bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000]'
                 }`}
               >
                 <RefreshCw className="w-4 h-4" aria-hidden="true" />
@@ -448,7 +448,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 <button
                   type="button"
                   onClick={onNextChannel}
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1E293B] border border-[#334155] hover:bg-[#334155] text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#1A1A1A] border border-[#262626] hover:bg-[#262626] text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer"
                 >
                   <ChevronDown className="w-4 h-4" aria-hidden="true" />
                   Next Channel
@@ -458,7 +458,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#0B0F17] border border-[#1F2937] hover:bg-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#000000] border border-[#262626] hover:bg-[#1A1A1A] text-[#A1A1AA] hover:text-[#FFFFFF] text-sm font-medium transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" aria-hidden="true" />
                 Back to Guide
@@ -470,7 +470,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       {/* Top Overlay Header */}
       <div
-        className={`relative z-30 p-4 sm:p-6 bg-gradient-to-b from-black/85 via-black/55 to-transparent transition-opacity duration-200 ${
+        className={`relative z-30 p-4 sm:p-6 bg-gradient-to-b from-black/90 via-black/55 to-transparent transition-opacity duration-200 ${
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -479,7 +479,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="p-2.5 rounded-xl bg-[#111827]/85 border border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer shrink-0"
+              className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer shrink-0"
               aria-label="Back to channels"
             >
               <ArrowLeft className="w-5 h-5" aria-hidden="true" />
@@ -495,15 +495,15 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2.5">
-                <h2 className="font-display text-lg sm:text-2xl font-bold text-[#F8FAFC] truncate">
+                <h2 className="font-display text-lg sm:text-2xl font-bold text-[#FFFFFF] truncate">
                   {channel.name}
                 </h2>
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#111827]/90 border border-[#334155] text-xs font-medium text-[#F8FAFC] whitespace-nowrap">
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#111111]/90 border border-[#262626] text-xs font-medium text-[#FFFFFF] whitespace-nowrap">
                   {channel.countryFlag ? `${channel.countryFlag} ` : ''}
                   {channel.countryName}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs sm:text-sm text-[#94A3B8] truncate">
+              <p className="mt-0.5 text-xs sm:text-sm text-[#A1A1AA] truncate">
                 {channel.categoryNames.slice(0, 2).join(', ') || 'General'}
                 {resolvedQuality ? ` · ${resolvedQuality}` : ''}
                 {activeStream?.isHttps ? ' · HTTPS' : ' · HTTP'}
@@ -521,7 +521,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                   id="stream-switcher"
                   value={streamIndex}
                   onChange={(e) => setStreamIndex(Number(e.target.value))}
-                  className="h-10 px-3 rounded-xl bg-[#111827]/90 border border-[#334155] text-xs sm:text-sm font-medium text-[#F8FAFC] cursor-pointer max-w-[180px]"
+                  className="h-10 px-3 rounded-xl bg-[#111111]/90 border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] cursor-pointer max-w-[180px]"
                 >
                   {channel.streams.map((s, idx) => (
                     <option key={s.url} value={idx}>
@@ -546,7 +546,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                 isFavorite
                   ? 'bg-[#06B6D4]/20 border-[#06B6D4]/50 text-[#22D3EE]'
-                  : 'bg-[#111827]/85 border-[#334155] text-[#F8FAFC] hover:bg-[#1E293B]'
+                  : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
               }`}
             >
               <Star
@@ -561,7 +561,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       {/* Bottom Controls Overlay */}
       <div
-        className={`relative z-30 p-4 sm:p-6 bg-gradient-to-t from-black/90 via-black/60 to-transparent transition-opacity duration-200 ${
+        className={`relative z-30 p-4 sm:p-6 bg-gradient-to-t from-black/92 via-black/60 to-transparent transition-opacity duration-200 ${
           showControls ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
@@ -572,7 +572,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               type="button"
               onClick={togglePlayPause}
               disabled={Boolean(errorInfo)}
-              className="w-12 h-12 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+              className="w-12 h-12 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
               aria-label={isPlaying ? 'Pause stream' : 'Play stream'}
             >
               {isPlaying ? (
@@ -587,7 +587,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onPrevChannel}
                 disabled={!canSwitchPrev}
-                className="p-2.5 rounded-xl bg-[#111827]/85 border border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                 aria-label="Previous channel"
               >
                 <ChevronUp className="w-5 h-5" aria-hidden="true" />
@@ -596,7 +596,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onNextChannel}
                 disabled={!canSwitchNext}
-                className="p-2.5 rounded-xl bg-[#111827]/85 border border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
                 aria-label="Next channel"
               >
                 <ChevronDown className="w-5 h-5" aria-hidden="true" />
@@ -607,11 +607,11 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={toggleMute}
-                className="p-2.5 rounded-xl bg-[#111827]/85 border border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer"
+                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer"
                 aria-label={isMuted || volume === 0 ? 'Unmute audio' : 'Mute audio'}
               >
                 {isMuted || volume === 0 ? (
-                  <VolumeX className="w-5 h-5 text-[#94A3B8]" aria-hidden="true" />
+                  <VolumeX className="w-5 h-5 text-[#A1A1AA]" aria-hidden="true" />
                 ) : (
                   <Volume2 className="w-5 h-5" aria-hidden="true" />
                 )}
@@ -639,20 +639,20 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
           {/* Right: Live indicator, shortcut hint, Fullscreen */}
           <div className="flex items-center gap-3 sm:gap-4">
             {isPlaying && !errorInfo && (
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#F8FAFC] uppercase">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFFFFF] uppercase">
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE]" aria-hidden="true" />
                 Live
               </span>
             )}
 
-            <span className="hidden lg:inline text-xs text-[#94A3B8]">
+            <span className="hidden lg:inline text-xs text-[#A1A1AA]">
               ↑/↓ Channels · Space Play · M Mute · F Fullscreen · Esc Back
             </span>
 
             <button
               type="button"
               onClick={() => void toggleFullscreen()}
-              className="p-2.5 rounded-xl bg-[#111827]/85 border border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B] transition-colors cursor-pointer"
+              className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer"
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             >
               {isFullscreen ? (

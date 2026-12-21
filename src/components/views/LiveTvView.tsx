@@ -31,10 +31,10 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FFFFFF]">
             Live TV
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8] tabular-nums">
+          <p className="mt-1 text-sm text-[#A1A1AA] tabular-nums">
             Showing {visibleChannels.length.toLocaleString()} of{' '}
             {channels.length.toLocaleString()}{' '}
             {channels.length === 1 ? 'channel' : 'channels'}
@@ -47,7 +47,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             type="button"
             onClick={onResetFilters}
             data-tv-focusable="true"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111827] border border-[#1F2937] hover:bg-[#1E293B] text-sm font-medium text-[#F8FAFC] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             <RotateCcw className="w-4 h-4" aria-hidden="true" />
             Reset filters
@@ -56,21 +56,21 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
       </div>
 
       {channels.length === 0 ? (
-        <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-12 text-center flex flex-col items-center">
-          <div className="w-14 h-14 rounded-2xl bg-[#1E293B] flex items-center justify-center text-[#94A3B8] mb-4">
+        <div className="bg-[#111111] border border-[#262626] rounded-2xl p-12 text-center flex flex-col items-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#1A1A1A] flex items-center justify-center text-[#A1A1AA] mb-4">
             <Tv className="w-7 h-7" aria-hidden="true" />
           </div>
-          <h2 className="font-display text-xl font-semibold text-[#F8FAFC] mb-1.5">
+          <h2 className="font-display text-xl font-semibold text-[#FFFFFF] mb-1.5">
             No channels found
           </h2>
-          <p className="text-sm text-[#94A3B8] max-w-md mb-6">
+          <p className="text-sm text-[#A1A1AA] max-w-md mb-6">
             Your current search or filter combination returned zero playable streams.
           </p>
           <button
             type="button"
             onClick={onResetFilters}
             data-tv-focusable="true"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] font-semibold text-sm transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             Clear all filters
           </button>
@@ -78,7 +78,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
       ) : (
         <>
           <div
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4"
             data-testid="channel-grid"
           >
             {visibleChannels.map((channel) => (
@@ -98,7 +98,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                 type="button"
                 onClick={onLoadMore}
                 data-tv-focusable="true"
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#111827] border border-[#1F2937] hover:bg-[#1E293B] hover:border-[#06B6D4]/50 text-[#F8FAFC] font-semibold text-base transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-[#FFFFFF] font-semibold text-base transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <ChevronDown className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
                 Load More Channels ({remaining.toLocaleString()} left)

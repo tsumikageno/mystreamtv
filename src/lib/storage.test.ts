@@ -63,17 +63,21 @@ test('settings load defaults and persist updates', () => {
   const store = createMemoryStorage();
   assert.deepEqual(loadSettings(store), DEFAULT_SETTINGS);
   assert.equal(DEFAULT_SETTINGS.showAvailableOnly, true);
+  assert.equal(DEFAULT_SETTINGS.proxyEnabled, false);
+  assert.equal(DEFAULT_SETTINGS.proxyBaseUrl, '');
 
   const custom = {
     defaultCountry: 'US',
     defaultLanguage: 'eng',
     autoPlay: false,
     showAvailableOnly: false,
+    proxyEnabled: true,
+    proxyBaseUrl: 'https://my-proxy.workers.dev',
   };
   saveSettings(custom, store);
   assert.deepEqual(loadSettings(store), custom);
 
-  // Older saved settings without showAvailableOnly default it to true
+  // Older saved settings without newer flags default cleanly
   store.setItem(
     'mystreamtv:settings',
     JSON.stringify({ defaultCountry: 'JP', defaultLanguage: 'jpn', autoPlay: true })
@@ -83,6 +87,8 @@ test('settings load defaults and persist updates', () => {
     defaultLanguage: 'jpn',
     autoPlay: true,
     showAvailableOnly: true,
+    proxyEnabled: false,
+    proxyBaseUrl: '',
   });
 });
 

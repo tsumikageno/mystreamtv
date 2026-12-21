@@ -67,6 +67,7 @@ export default function App() {
   const [activeQueue, setActiveQueue] = useState<PlayableChannel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
   const [playerMode, setPlayerMode] = useState<'full' | 'mini'>('full');
+  const [focusProxyNonce, setFocusProxyNonce] = useState(0);
 
   const fetchCatalog = useCallback(async (forceRefresh = false) => {
     setLoadError(null);
@@ -334,6 +335,13 @@ export default function App() {
     [activeSection, scrollMainToTop]
   );
 
+  const handleOpenProxySettings = useCallback(() => {
+    setActiveChannelId(null);
+    setPlayerMode('full');
+    setActiveSection('settings');
+    setFocusProxyNonce((n) => n + 1);
+  }, []);
+
   const hasActiveSearchOrFilter =
     Boolean(searchQuery.trim()) ||
     selectedCountry !== settings.defaultCountry ||
@@ -453,6 +461,7 @@ export default function App() {
               availability={catalog.availability}
               favoritesCount={favoriteChannels.length}
               recentCount={recentChannels.length}
+              focusProxyNonce={focusProxyNonce}
               onClearCacheAndReload={() => void fetchCatalog(true)}
               onClearRecent={handleClearRecent}
               onClearFavorites={handleClearFavorites}
@@ -466,12 +475,15 @@ export default function App() {
           channel={activeChannel}
           mode={playerMode}
           autoPlay={settings.autoPlay}
+          proxyEnabled={settings.proxyEnabled}
+          proxyBaseUrl={settings.proxyBaseUrl}
           isFavorite={favoriteSet.has(activeChannel.id)}
           canSwitchPrev={activeQueue.length > 1}
           canSwitchNext={activeQueue.length > 1}
           onToggleFavorite={handleToggleFavorite}
           onPrevChannel={handlePrevChannel}
           onNextChannel={handleNextChannel}
+          onOpenProxySettings={handleOpenProxySettings}
           onMinimize={() => setPlayerMode('mini')}
           onExpand={() => setPlayerMode('full')}
           onClose={() => {

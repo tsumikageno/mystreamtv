@@ -13,6 +13,7 @@ import {
   PictureInPicture2,
   Play,
   RefreshCw,
+  Shield,
   SkipForward,
   Star,
   Volume2,
@@ -21,18 +22,22 @@ import {
 } from 'lucide-react';
 import type { PlayableChannel, PlaybackErrorInfo } from '../types/iptv';
 import { classifyPlaybackError } from '../lib/iptvData';
+import { buildProxiedStreamUrl, isProxyActiveForOptions } from '../lib/streamProxy';
 import { ChannelLogo } from './ChannelLogo';
 
 interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
   mode: 'full' | 'mini';
   autoPlay: boolean;
+  proxyEnabled: boolean;
+  proxyBaseUrl: string;
   isFavorite: boolean;
   canSwitchPrev: boolean;
   canSwitchNext: boolean;
   onToggleFavorite: (channelId: string) => void;
   onPrevChannel: () => void;
   onNextChannel: () => void;
+  onOpenProxySettings: () => void;
   onMinimize: () => void;
   onExpand: () => void;
   onClose: () => void;
@@ -42,12 +47,15 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   channel,
   mode,
   autoPlay,
+  proxyEnabled,
+  proxyBaseUrl,
   isFavorite,
   canSwitchPrev,
   canSwitchNext,
   onToggleFavorite,
   onPrevChannel,
   onNextChannel,
+  onOpenProxySettings,
   onMinimize,
   onExpand,
   onClose,
@@ -76,6 +84,16 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     Boolean(document.pictureInPictureEnabled);
 
   const activeStream = channel.streams[streamIndex] || channel.streams[0];
+  const proxyActive = isProxyActiveForOptions({
+    enabled: proxyEnabled,
+    baseUrl: proxyBaseUrl,
+  });
+  const playbackUrl = activeStream
+    ? buildProxiedStreamUrl(activeStream, {
+        enabled: proxyEnabled,
+        baseUrl: proxyBaseUrl,
+      })
+    : '';
 
   // Reset stream index when channel changes
   useEffect(() => {
@@ -137,13 +155,13 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     const pageProtocol =
       typeof window !== 'undefined' ? window.location.protocol : 'https:';
 
-    // Proactively report mixed-content error on HTTPS pages for HTTP streams
-    if (pageProtocol === 'https:' && /^http:\/\//i.test(activeStream.url)) {
+    // Proactively report mixed-content error on HTTPS pages when effective URL is still HTTP
+    if (pageProtocol === 'https:' && /^http:\/\//i.test(playbackUrl)) {
       setIsBuffering(false);
       setIsPlaying(false);
       setErrorInfo(
         classifyPlaybackError({
-          streamUrl: activeStream.url,
+          streamUrl: playbackUrl,
           pageProtocol,
         })
       );
@@ -173,7 +191,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       setIsPlaying(false);
       setErrorInfo(
         classifyPlaybackError({
-          streamUrl: activeStream.url,
+          streamUrl: playbackUrl,
           pageProtocol,
           errorType: 'networkError',
         })
@@ -212,7 +230,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         setIsPlaying(false);
         setErrorInfo(
           classifyPlaybackError({
-            streamUrl: activeStream.url,
+            streamUrl: playbackUrl,
             pageProtocol,
             errorType: data.type,
             errorDetails: data.details,
@@ -225,13 +243,13 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         }
       });
 
-      hls.loadSource(activeStream.url);
+      hls.loadSource(playbackUrl);
       hls.attachMedia(video);
     } else if (
       video.canPlayType('application/vnd.apple.mpegurl') ||
       !activeStream.isHls
     ) {
-      video.src = activeStream.url;
+      video.src = playbackUrl;
       video.addEventListener('error', handleNativeError);
       video.addEventListener('loadedmetadata', attemptPlay, { once: true });
     } else {
@@ -239,7 +257,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       setIsPlaying(false);
       setErrorInfo(
         classifyPlaybackError({
-          streamUrl: activeStream.url,
+          streamUrl: playbackUrl,
           pageProtocol,
           errorType: 'unsupported',
         })
@@ -257,7 +275,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       video.removeAttribute('src');
       video.load();
     };
-  }, [activeStream, autoPlay, reloadNonce]);
+  }, [activeStream, playbackUrl, autoPlay, reloadNonce]);
 
   // Listen to browser fullscreen changes
   useEffect(() => {
@@ -667,6 +685,18 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 </button>
               )}
 
+              {!proxyActive && (
+                <button
+                  type="button"
+                  onClick={onOpenProxySettings}
+                  data-testid="open-proxy-settings-btn"
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#06B6D4]/15 border border-[#06B6D4]/40 hover:bg-[#06B6D4]/25 text-[#22D3EE] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <Shield className="w-4 h-4" aria-hidden="true" />
+                  Enable Worker Proxy
+                </button>
+              )}
+
               <button
                 type="button"
                 onClick={onClose}
@@ -720,6 +750,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 {channel.categoryNames.slice(0, 2).join(', ') || 'General'}
                 {resolvedQuality ? ` · ${resolvedQuality}` : ''}
                 {activeStream?.isHttps ? ' · HTTPS' : ' · HTTP'}
+                {proxyActive ? ' · Proxied' : ''}
               </p>
             </div>
           </div>

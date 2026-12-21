@@ -121,6 +121,8 @@ export interface UserSettings {
   defaultLanguage: string;
   autoPlay: boolean;
   showAvailableOnly: boolean;
+  proxyEnabled: boolean;
+  proxyBaseUrl: string;
 }
 
 export interface PlaybackErrorInfo {

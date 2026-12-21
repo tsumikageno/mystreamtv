@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
 import type { CatalogAvailabilitySummary, RawCountry, UserSettings } from '../../types/iptv';
 import { formatAvailabilityDate, formatLanguageCode } from '../../lib/iptvData';
+import { isValidProxyBaseUrl } from '../../lib/streamProxy';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -13,6 +14,7 @@ interface SettingsViewProps {
   availability: CatalogAvailabilitySummary;
   favoritesCount: number;
   recentCount: number;
+  focusProxyNonce?: number;
   onClearCacheAndReload: () => void;
   onClearRecent: () => void;
   onClearFavorites: () => void;
@@ -39,14 +41,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   availability,
   favoritesCount,
   recentCount,
+  focusProxyNonce = 0,
   onClearCacheAndReload,
   onClearRecent,
   onClearFavorites,
 }) => {
+  const proxySectionRef = useRef<HTMLDivElement>(null);
+  const proxyUrlInputRef = useRef<HTMLInputElement>(null);
   const [confirmClearFavs, setConfirmClearFavs] = useState(false);
   const [confirmClearRecent, setConfirmClearRecent] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
   const formattedUpdatedAt = formatAvailabilityDate(availability.updatedAt);
+  const hasValidProxyUrl = isValidProxyBaseUrl(settings.proxyBaseUrl);
+
+  useEffect(() => {
+    if (focusProxyNonce <= 0) return;
+    proxySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(() => {
+      proxyUrlInputRef.current?.focus();
+    }, 150);
+  }, [focusProxyNonce]);
 
   const flashNotice = (msg: string) => {
     setSavedNotice(msg);
@@ -242,6 +256,94 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               }`}
             />
           </button>
+        </div>
+
+        <div ref={proxySectionRef} id="proxy-settings" className="p-6 space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-display text-base font-semibold text-[#FFFFFF]">
+                  Use Cloudflare Worker Proxy
+                </p>
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#06B6D4]/15 border border-[#06B6D4]/30 text-[11px] font-semibold text-[#22D3EE]">
+                  Recommended
+                </span>
+              </div>
+              <p className="mt-0.5 text-sm text-[#A1A1AA]">
+                Routes HLS (.m3u8) requests through your Cloudflare Worker so browsers can bypass
+                CORS and mixed-content blocks.
+              </p>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={settings.proxyEnabled}
+              aria-label="Use Cloudflare Worker Proxy"
+              data-testid="toggle-proxy-enabled"
+              data-tv-focusable="true"
+              onClick={() => {
+                const nextValue = !settings.proxyEnabled;
+                onUpdateSettings({ ...settings, proxyEnabled: nextValue });
+                flashNotice(nextValue ? 'Worker proxy enabled' : 'Worker proxy disabled');
+              }}
+              className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                settings.proxyEnabled ? 'bg-[#06B6D4]' : 'bg-[#1A1A1A] border border-[#262626]'
+              }`}
+            >
+              <span
+                className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
+                  settings.proxyEnabled ? 'translate-x-7' : 'translate-x-1'
+                }`}
+              />
+            </button>
+          </div>
+
+          <div className="space-y-2">
+            <label
+              htmlFor="proxy-base-url"
+              className="block text-sm font-medium text-[#FFFFFF]"
+            >
+              Worker Proxy Base URL
+            </label>
+            <input
+              ref={proxyUrlInputRef}
+              id="proxy-base-url"
+              type="url"
+              inputMode="url"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              value={settings.proxyBaseUrl}
+              onChange={(e) =>
+                onUpdateSettings({ ...settings, proxyBaseUrl: e.target.value })
+              }
+              onBlur={(e) => {
+                const trimmed = e.target.value.trim();
+                if (trimmed !== settings.proxyBaseUrl) {
+                  onUpdateSettings({ ...settings, proxyBaseUrl: trimmed });
+                  flashNotice('Proxy URL saved');
+                }
+              }}
+              placeholder="https://your-proxy.workers.dev"
+              data-testid="input-proxy-url"
+              data-tv-focusable="true"
+              className="block h-11 w-full sm:max-w-md px-4 rounded-xl bg-[#1A1A1A] border border-[#262626] text-sm font-mono text-[#FFFFFF] placeholder:text-[#A1A1AA]/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 focus:border-[#06B6D4]"
+            />
+            {settings.proxyEnabled && !hasValidProxyUrl && (
+              <p className="block text-xs text-amber-400">
+                Enter a valid https:// Worker URL to activate stream proxying.
+              </p>
+            )}
+            {settings.proxyEnabled && hasValidProxyUrl && (
+              <p className="flex items-center gap-1.5 text-xs text-[#22D3EE]">
+                <span
+                  className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
+                  aria-hidden="true"
+                />
+                Proxy active for HLS stream playback
+              </p>
+            )}
+          </div>
         </div>
       </section>
 

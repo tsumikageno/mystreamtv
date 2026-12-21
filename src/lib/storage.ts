@@ -14,6 +14,8 @@ export const DEFAULT_SETTINGS: UserSettings = {
   defaultLanguage: 'all',
   autoPlay: true,
   showAvailableOnly: true,
+  proxyEnabled: false,
+  proxyBaseUrl: '',
 };
 
 export interface StorageAdapter {
@@ -111,6 +113,14 @@ export function loadSettings(adapter: StorageAdapter | null = getDefaultStorage(
         typeof parsed.showAvailableOnly === 'boolean'
           ? parsed.showAvailableOnly
           : DEFAULT_SETTINGS.showAvailableOnly,
+      proxyEnabled:
+        typeof parsed.proxyEnabled === 'boolean'
+          ? parsed.proxyEnabled
+          : DEFAULT_SETTINGS.proxyEnabled,
+      proxyBaseUrl:
+        typeof parsed.proxyBaseUrl === 'string'
+          ? parsed.proxyBaseUrl
+          : DEFAULT_SETTINGS.proxyBaseUrl,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

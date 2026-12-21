@@ -24,6 +24,7 @@ import type { PlayableChannel, PlaybackErrorInfo } from '../types/iptv';
 import { classifyPlaybackError } from '../lib/iptvData';
 import { buildProxiedStreamUrl, isProxyActiveForOptions } from '../lib/streamProxy';
 import { ChannelLogo } from './ChannelLogo';
+import { MyStreamFallback } from './MyStreamFallback';
 
 interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
@@ -492,9 +493,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       {isMini && (
         <>
           {isBuffering && !errorInfo && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45">
-              <Loader2 className="w-7 h-7 text-[#22D3EE] animate-spin" aria-hidden="true" />
-            </div>
+            <MyStreamFallback variant="mini" status="buffering" channelName={channel.name} />
           )}
 
           {errorInfo && (
@@ -623,16 +622,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       {/* Buffering Indicator */}
       {isBuffering && !errorInfo && (
-        <div
-          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 z-10"
-          role="status"
-          aria-live="polite"
-        >
-          <Loader2 className="w-12 h-12 text-[#22D3EE] animate-spin" aria-hidden="true" />
-          <span className="text-sm font-medium text-[#FFFFFF]/90 bg-black/70 px-4 py-1.5 rounded-full">
-            Tuning {channel.name}...
-          </span>
-        </div>
+        <MyStreamFallback variant="player" status="buffering" channelName={channel.name} />
       )}
 
       {/* Graceful Error Overlay */}

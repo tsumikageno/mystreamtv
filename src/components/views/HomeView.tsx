@@ -322,7 +322,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <ChannelCard
               key={channel.id}
               channel={channel}
-                isNowPlaying={nowPlayingChannelId === channel.id}
+              isNowPlaying={nowPlayingChannelId === channel.id}
               isFavorite={favoriteSet.has(channel.id)}
               onPlay={(ch) => onPlay(ch, recommendedChannels)}
               onToggleFavorite={onToggleFavorite}

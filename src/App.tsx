@@ -419,7 +419,7 @@ export default function App() {
 
   const homeFavoriteChannels = useMemo(() => {
     if (!availabilityFilterActive) return favoriteChannels;
-    return favoriteChannels.filter((ch) => ch.hasOnlineStream || ch.isCustom);
+    return favoriteChannels.filter((ch) => !ch.sourceDisabled && (ch.hasOnlineStream || ch.isCustom));
   }, [favoriteChannels, availabilityFilterActive]);
 
   const filteredFavorites = useMemo(() => {

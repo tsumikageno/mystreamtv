@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 
 type ToastVariant = 'success' | 'info' | 'warning' | 'error';
@@ -42,7 +42,7 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: (id: number) => void }>
       role={toast.variant === 'error' ? 'alert' : 'status'}
       aria-live={toast.variant === 'error' ? 'assertive' : 'polite'}
       aria-atomic="true"
-      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-[#111111]/95 px-4 py-3 text-sm text-[#FFFFFF] shadow-2xl shadow-black/40 backdrop-blur-md ${style.classes} motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2`}
+      className={`pointer-events-auto flex w-full items-start gap-3 rounded-xl border bg-[#111111]/95 px-4 py-3 text-sm text-[#FFFFFF] shadow-2xl shadow-black/40 backdrop-blur-md ${style.classes}`}
     >
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
       <p className="min-w-0 flex-1 leading-relaxed">{toast.message}</p>
@@ -73,21 +73,18 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     setToasts((current) => [...current, { id, message: trimmed, variant }].slice(-4));
   }, []);
 
-  const api = useRef<ToastApi>({
-    success: (message) => addToast('success', message),
-    info: (message) => addToast('info', message),
-    warning: (message) => addToast('warning', message),
-    error: (message) => addToast('error', message),
-  });
-  api.current = {
-    success: (message) => addToast('success', message),
-    info: (message) => addToast('info', message),
-    warning: (message) => addToast('warning', message),
-    error: (message) => addToast('error', message),
-  };
+  const api = useMemo<ToastApi>(
+    () => ({
+      success: (message) => addToast('success', message),
+      info: (message) => addToast('info', message),
+      warning: (message) => addToast('warning', message),
+      error: (message) => addToast('error', message),
+    }),
+    [addToast]
+  );
 
   return (
-    <ToastContext.Provider value={api.current}>
+    <ToastContext.Provider value={api}>
       {children}
       <div
         aria-label="Notifications"

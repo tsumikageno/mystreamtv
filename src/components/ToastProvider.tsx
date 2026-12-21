@@ -50,6 +50,7 @@ const ToastCard: React.FC<{ toast: ToastItem; onDismiss: (id: number) => void }>
         type="button"
         onClick={() => onDismiss(toast.id)}
         aria-label="Dismiss notification"
+        data-tv-focusable="true"
         className="ml-1 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[#A1A1AA] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <X className="h-4 w-4" aria-hidden="true" />

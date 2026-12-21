@@ -256,8 +256,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               Automatically skip unavailable streams
             </p>
             <p className="mt-0.5 max-w-2xl text-sm text-[#A1A1AA]">
-              Try the next stream when one fails, then move to the next channel if none work.
-              Stops after several consecutive channel failures.
+              Try alternate feeds first, then check each remaining channel once.
+              Automatic fallback never loops back to channels that already failed.
             </p>
           </div>
           <button

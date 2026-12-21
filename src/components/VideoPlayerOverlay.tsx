@@ -30,6 +30,8 @@ interface VideoPlayerOverlayProps {
   mode: 'full' | 'mini';
   autoPlay: boolean;
   autoAdvanceOnError: boolean;
+  canAutoAdvanceNext: boolean;
+  onAutoNextChannel: () => void;
   proxyEnabled: boolean;
   proxyBaseUrl: string;
   isFavorite: boolean;
@@ -50,6 +52,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   mode,
   autoPlay,
   autoAdvanceOnError,
+  canAutoAdvanceNext,
+  onAutoNextChannel,
   proxyEnabled,
   proxyBaseUrl,
   isFavorite,
@@ -68,7 +72,6 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   const videoRef = useRef<HTMLVideoElement>(null);
   const hlsRef = useRef<Hls | null>(null);
   const hideTimerRef = useRef<number | null>(null);
-  const autoAdvanceFailureCountRef = useRef(0);
   const autoAdvanceInProgressRef = useRef(false);
 
   const [streamIndex, setStreamIndex] = useState(0);
@@ -81,6 +84,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   const [isNativePip, setIsNativePip] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [errorInfo, setErrorInfo] = useState<PlaybackErrorInfo | null>(null);
+  const [autoAdvanceNotice, setAutoAdvanceNotice] = useState<string | null>(null);
   const [resolvedQuality, setResolvedQuality] = useState<string | null>(null);
 
   const isMini = mode === 'mini';
@@ -103,11 +107,9 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
   // Reset stream index when channel changes
   useEffect(() => {
-    if (autoAdvanceInProgressRef.current) {
-      autoAdvanceInProgressRef.current = false;
-    } else {
-      autoAdvanceFailureCountRef.current = 0;
-    }
+    const wasAutoAdvancing = autoAdvanceInProgressRef.current;
+    autoAdvanceInProgressRef.current = false;
+    if (!wasAutoAdvancing) setAutoAdvanceNotice(null);
     setStreamIndex(0);
     setErrorInfo(null);
     setResolvedQuality(null);
@@ -161,25 +163,28 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
 
       // Exhaust alternate URLs for this channel before moving to another channel.
       if (streamIndex < channel.streams.length - 1) {
+        setAutoAdvanceNotice('Stream unavailable — trying another feed…');
         setErrorInfo(null);
         setIsBuffering(true);
         setStreamIndex((current) => current + 1);
         return;
       }
 
-      // Bound consecutive channel skips so a broken queue cannot loop forever.
-      if (canSwitchNext && autoAdvanceFailureCountRef.current < 5) {
-        autoAdvanceFailureCountRef.current += 1;
+      // Move forward only. The app supplies the next queue item without wrapping,
+      // so each channel is attempted at most once during automatic fallback.
+      if (canAutoAdvanceNext) {
         autoAdvanceInProgressRef.current = true;
+        setAutoAdvanceNotice('Channel unavailable — trying next channel…');
         setErrorInfo(null);
         setIsBuffering(true);
-        onNextChannel();
+        onAutoNextChannel();
         return;
       }
 
+      setAutoAdvanceNotice(null);
       setErrorInfo(failure);
     },
-    [autoAdvanceOnError, canSwitchNext, channel.streams.length, onNextChannel, onPlaybackStateChange, streamIndex]
+    [autoAdvanceOnError, canAutoAdvanceNext, channel.streams.length, onAutoNextChannel, onPlaybackStateChange, streamIndex]
   );
 
   // Attach HLS.js or native HTML5 playback
@@ -525,7 +530,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         }}
         onPlaying={() => {
           onPlaybackStateChange(true);
-          autoAdvanceFailureCountRef.current = 0;
+          setAutoAdvanceNotice(null);
           setIsBuffering(false);
           setIsPlaying(true);
           setErrorInfo(null);
@@ -533,6 +538,17 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         onCanPlay={() => setIsBuffering(false)}
         className="absolute inset-0 w-full h-full object-contain bg-black cursor-pointer"
       />
+
+      {autoAdvanceNotice && isBuffering && !errorInfo && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute top-4 left-1/2 z-40 -translate-x-1/2 max-w-[calc(100%-2rem)] rounded-full border border-[#06B6D4]/35 bg-[#071B20]/95 px-4 py-2 text-center text-xs sm:text-sm font-medium text-[#A5F3FC] shadow-lg backdrop-blur-sm"
+          data-testid="auto-advance-notice"
+        >
+          {autoAdvanceNotice}
+        </div>
+      )}
 
       {/* MINI PICTURE-IN-PICTURE OVERLAY */}
       {isMini && (

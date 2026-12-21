@@ -315,6 +315,20 @@ export default function App() {
     });
   }, [activeQueue, activeQueueIndex]);
 
+  // Automatic fallback only moves forward through the queue; it never wraps
+  // around and retries channels that have already failed.
+  const handleAutoNextChannel = useCallback(() => {
+    if (activeQueueIndex < 0 || activeQueueIndex >= activeQueue.length - 1) return;
+    const nextChannel = activeQueue[activeQueueIndex + 1];
+    setActiveChannelId(nextChannel.id);
+    setIsPlaybackPlaying(false);
+    setRecentIds((prev) => {
+      const next = recordRecentId(prev, nextChannel.id);
+      saveRecent(next);
+      return next;
+    });
+  }, [activeQueue, activeQueueIndex]);
+
   // Global D-pad spatial navigation when full player isn't capturing keys
   useDpadNavigation({
     enabled: Boolean(catalog) && (!activeChannel || playerMode === 'mini'),
@@ -646,6 +660,8 @@ export default function App() {
           mode={playerMode}
           autoPlay={settings.autoPlay}
           autoAdvanceOnError={settings.autoAdvanceOnError}
+          canAutoAdvanceNext={activeQueueIndex >= 0 && activeQueueIndex < activeQueue.length - 1}
+          onAutoNextChannel={handleAutoNextChannel}
           proxyEnabled={settings.proxyEnabled}
           proxyBaseUrl={settings.proxyBaseUrl}
           isFavorite={favoriteSet.has(activeChannel.id)}

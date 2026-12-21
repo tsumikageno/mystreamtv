@@ -9,6 +9,7 @@ interface ChannelCardProps {
   onPlay: (channel: PlayableChannel) => void;
   onToggleFavorite: (channelId: string) => void;
   layout?: 'grid' | 'row';
+  isNowPlaying?: boolean;
 }
 
 export const ChannelCard: React.FC<ChannelCardProps> = ({
@@ -17,6 +18,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
   onPlay,
   onToggleFavorite,
   layout = 'grid',
+  isNowPlaying = false,
 }) => {
   const primaryCategory = channel.categoryNames[0] || 'General';
   const streamCountLabel =
@@ -25,6 +27,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
   return (
     <article
       data-online={channel.hasOnlineStream ? 'true' : undefined}
+      data-now-playing={isNowPlaying ? 'true' : undefined}
       className={`group relative min-h-[148px] bg-[#111111] border border-[#262626] rounded-2xl transition-colors hover:bg-[#1A1A1A] hover:border-[#3A3A3A] ${
         layout === 'row' ? 'w-[260px] sm:w-[276px] shrink-0' : 'w-full'
       }`}
@@ -33,7 +36,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         type="button"
         onClick={() => onPlay(channel)}
         data-tv-focusable="true"
-        aria-label={`Play ${channel.name}${channel.hasOnlineStream ? ' (online)' : ''}`}
+        aria-label={`${isNowPlaying ? 'Now playing' : 'Play'} ${channel.name}${channel.hasOnlineStream ? ' (online)' : ''}`}
         className="w-full h-full min-h-[148px] text-left p-4 pr-10 rounded-2xl flex flex-col justify-between gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -87,9 +90,20 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         </div>
       </button>
 
+      {isNowPlaying && (
+        <span
+          className="pointer-events-none absolute top-3 right-12 z-10 inline-flex items-center gap-1.5 rounded-full border border-[#06B6D4]/35 bg-[#06252B]/95 px-2 py-1 text-[9px] font-bold tracking-[0.12em] text-[#67E8F9] shadow-[0_0_12px_rgba(6,182,212,0.12)]"
+          aria-label={`${channel.name} is now playing`}
+          data-testid="now-playing-badge"
+        >
+          <span className="h-1.5 w-1.5 rounded-full bg-[#22D3EE] animate-pulse" aria-hidden="true" />
+          NOW PLAYING
+        </span>
+      )}
+
       <button
         type="button"
-        onClick={() => onToggleFavorite(channel.id)}
+        onClick={() => onToggleFavorite(channel.id)
         data-tv-focusable="true"
         aria-label={
           isFavorite

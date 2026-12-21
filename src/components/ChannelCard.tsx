@@ -58,7 +58,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             )}
           </div>
 
-          <div className="min-w-0 flex-1">
+          <div className={`min-w-0 flex-1 ${isNowPlaying ? 'pr-20' : ''}`}>
             <h3 className="font-display text-[15px] font-semibold text-[#FFFFFF] leading-snug line-clamp-2">
               {channel.name}
             </h3>

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
+import { RefreshCw, Trash2, Keyboard } from 'lucide-react';
+import { useToast } from '../ToastProvider';
 import type {
   CatalogAvailabilitySummary,
   CustomPlaylist,
@@ -79,7 +80,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const proxyUrlInputRef = useRef<HTMLInputElement>(null);
   const [confirmClearFavs, setConfirmClearFavs] = useState(false);
   const [confirmClearRecent, setConfirmClearRecent] = useState(false);
-  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const toast = useToast();
   const formattedUpdatedAt = formatAvailabilityDate(availability.updatedAt);
   const hasValidProxyUrl = isValidProxyBaseUrl(settings.proxyBaseUrl);
 
@@ -117,10 +118,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }, [focusPlaylistsNonce]);
 
-  const flashNotice = (msg: string) => {
-    setSavedNotice(msg);
-    window.setTimeout(() => setSavedNotice(null), 2400);
-  };
+  const flashNotice = (msg: string) => toast.success(msg);
 
   return (
     <div className="max-w-4xl space-y-8">
@@ -133,15 +131,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             Manage default filters, playback preferences, local data, and remote shortcuts.
           </p>
         </div>
-        {savedNotice && (
-          <span
-            role="status"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE]"
-          >
-            <Check className="w-4 h-4" aria-hidden="true" />
-            {savedNotice}
-          </span>
-        )}
+
       </div>
 
       {/* Catalog Filters */}

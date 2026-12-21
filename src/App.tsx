@@ -11,6 +11,7 @@ import type {
 import {
   clearCatalogMemoryCache,
   filterChannels,
+  formatLanguageCode,
   loadIptvCatalog,
   pickFeaturedChannel,
 } from './lib/iptvData';
@@ -68,7 +69,9 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCountry, setSelectedCountry] = useState<string>(() => settings.defaultCountry);
+  const [selectedCountries, setSelectedCountries] = useState<string[]>(
+    () => settings.defaultCountries
+  );
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
@@ -112,9 +115,9 @@ export default function App() {
     setVisibleCount(PAGE_SIZE);
   }, [
     searchQuery,
-    selectedCountry,
+    selectedCountries,
     selectedCategory,
-    settings.defaultLanguage,
+    settings.defaultLanguages,
     settings.showAvailableOnly,
     activeSection,
   ]);
@@ -140,8 +143,10 @@ export default function App() {
   const handleUpdateSettings = useCallback((next: UserSettings) => {
     setSettings((prev) => {
       saveSettings(next);
-      if (prev.defaultCountry !== next.defaultCountry) {
-        setSelectedCountry(next.defaultCountry);
+      const prevKey = prev.defaultCountries.join(',');
+      const nextKey = next.defaultCountries.join(',');
+      if (prevKey !== nextKey) {
+        setSelectedCountries(next.defaultCountries);
       }
       return next;
     });
@@ -212,7 +217,7 @@ export default function App() {
 
       setCustomPlaylists(nextState.customPlaylists);
       setSettings(nextState.settings);
-      setSelectedCountry(nextState.settings.defaultCountry);
+      setSelectedCountries(nextState.settings.defaultCountries);
       setFavoriteIds(nextState.favorites);
       setRecentIds(nextState.recent);
       setSidebarCollapsed(nextState.sidebarCollapsed);
@@ -335,9 +340,9 @@ export default function App() {
     if (!catalog) return [];
     return filterChannels(combinedChannels, {
       search: searchQuery,
-      country: selectedCountry,
+      countries: selectedCountries,
       category: selectedCategory,
-      language: settings.defaultLanguage,
+      languages: settings.defaultLanguages,
       availableOnly: settings.showAvailableOnly,
       hasAvailabilityData: catalog.availability.loaded,
     });
@@ -345,9 +350,9 @@ export default function App() {
     catalog,
     combinedChannels,
     searchQuery,
-    selectedCountry,
+    selectedCountries,
     selectedCategory,
-    settings.defaultLanguage,
+    settings.defaultLanguages,
     settings.showAvailableOnly,
   ]);
 
@@ -364,15 +369,15 @@ export default function App() {
   }, [favoriteChannels, availabilityFilterActive]);
 
   const filteredFavorites = useMemo(() => {
-    if (!searchQuery.trim() && selectedCountry === 'ALL' && selectedCategory === 'all') {
+    if (!searchQuery.trim() && selectedCountries.length === 0 && selectedCategory === 'all') {
       return favoriteChannels;
     }
     return filterChannels(favoriteChannels, {
       search: searchQuery,
-      country: selectedCountry,
+      countries: selectedCountries,
       category: selectedCategory,
     });
-  }, [favoriteChannels, searchQuery, selectedCountry, selectedCategory]);
+  }, [favoriteChannels, searchQuery, selectedCountries, selectedCategory]);
 
   const recentChannels = useMemo(() => {
     if (!catalog) return [];
@@ -392,37 +397,48 @@ export default function App() {
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
     return filterChannels(discoverableChannels, {
-      country: settings.defaultCountry,
-      language: settings.defaultLanguage,
+      countries: settings.defaultCountries,
+      languages: settings.defaultLanguages,
     });
-  }, [catalog, discoverableChannels, settings.defaultCountry, settings.defaultLanguage]);
+  }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages]);
 
   const activeFilterSummary = useMemo(() => {
     const parts: string[] = [];
     if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
-    if (selectedCountry !== 'ALL' && catalog) {
-      const country = catalog.countries.find((c) => c.code === selectedCountry);
-      parts.push(country ? country.name : selectedCountry);
+    if (selectedCountries.length > 0 && catalog) {
+      if (selectedCountries.length <= 2) {
+        const names = selectedCountries.map((code) => {
+          const match = catalog.countries.find((c) => c.code === code);
+          return match ? match.name : code;
+        });
+        parts.push(names.join(', '));
+      } else {
+        parts.push(`${selectedCountries.length} countries`);
+      }
     }
     if (selectedCategory !== 'all' && catalog) {
       const cat = combinedCategories.find((c) => c.id.toLowerCase() === selectedCategory);
       parts.push(cat ? cat.name : selectedCategory);
     }
-    if (settings.defaultLanguage !== 'all') {
-      parts.push(`Language: ${settings.defaultLanguage.toUpperCase()}`);
+    if (settings.defaultLanguages.length > 0) {
+      if (settings.defaultLanguages.length <= 2) {
+        parts.push(settings.defaultLanguages.map((code) => formatLanguageCode(code)).join(', '));
+      } else {
+        parts.push(`${settings.defaultLanguages.length} languages`);
+      }
     }
     return parts.length > 0 ? parts.join(' · ') : null;
-  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, catalog, combinedCategories]);
+  }, [searchQuery, selectedCountries, selectedCategory, settings.defaultLanguages, catalog, combinedCategories]);
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery('');
-    setSelectedCountry('ALL');
+    setSelectedCountries([]);
     setSelectedCategory('all');
-    if (settings.defaultLanguage !== 'all' || settings.defaultCountry !== 'ALL') {
+    if (settings.defaultLanguages.length > 0 || settings.defaultCountries.length > 0) {
       handleUpdateSettings({
         ...settings,
-        defaultCountry: 'ALL',
-        defaultLanguage: 'all',
+        defaultCountries: [],
+        defaultLanguages: [],
       });
     }
   }, [settings, handleUpdateSettings]);
@@ -467,7 +483,7 @@ export default function App() {
 
   const hasActiveSearchOrFilter =
     Boolean(searchQuery.trim()) ||
-    selectedCountry !== settings.defaultCountry ||
+    selectedCountries.join(',') !== settings.defaultCountries.join(',') ||
     selectedCategory !== 'all';
 
   if (loadError) {
@@ -507,9 +523,9 @@ export default function App() {
               setActiveSection('live');
             }
           }}
-          selectedCountry={selectedCountry}
-          onCountryChange={(code) => {
-            setSelectedCountry(code);
+          selectedCountries={selectedCountries}
+          onCountriesChange={(codes) => {
+            setSelectedCountries(codes);
             if (activeSection === 'settings' || activeSection === 'about') {
               setActiveSection('live');
             }

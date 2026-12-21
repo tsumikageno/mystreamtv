@@ -59,8 +59,8 @@ function makePlaylist(id: string, name: string, sourceUrl: string | null = null)
 
 const sampleState: CurrentAppState = {
   settings: {
-    defaultCountry: 'PH',
-    defaultLanguage: 'tgl',
+    defaultCountries: ['PH', 'US'],
+    defaultLanguages: ['eng', 'tgl'],
     autoPlay: false,
     showAvailableOnly: true,
     proxyEnabled: true,
@@ -106,8 +106,8 @@ test('parseSettingsBackup rejects empty, invalid JSON, and wrong app payloads', 
 test('mergeSettingsBackup deduplicates favorites, recent, and URL playlists', () => {
   const current: CurrentAppState = {
     settings: {
-      defaultCountry: 'ALL',
-      defaultLanguage: 'all',
+      defaultCountries: [],
+      defaultLanguages: [],
       autoPlay: true,
       showAvailableOnly: true,
       proxyEnabled: false,
@@ -129,10 +129,24 @@ test('mergeSettingsBackup deduplicates favorites, recent, and URL playlists', ()
   const merged = mergeSettingsBackup(current, parsed.backup);
   assert.deepEqual(merged.favorites, ['ch-a', 'ch-b', 'ch-c']);
   assert.deepEqual(merged.recent, ['ch-r1', 'ch-r2', 'ch-r3']);
-  assert.equal(merged.settings.defaultCountry, 'PH');
+  assert.deepEqual(merged.settings.defaultCountries, ['PH', 'US']);
+  assert.deepEqual(merged.settings.defaultLanguages, ['eng', 'tgl']);
   assert.equal(merged.customPlaylists.length, 2);
   const sports = merged.customPlaylists.find((p) => p.sourceUrl === 'https://example.com/sports.m3u');
   assert.equal(sports?.name, 'Sports');
+});
+
+test('parseSettingsBackup migrates legacy single defaultCountry and defaultLanguage', () => {
+  const legacy = JSON.stringify({
+    app: BACKUP_APP_ID,
+    version: 1,
+    settings: { defaultCountry: 'PH', defaultLanguage: 'tgl', autoPlay: true },
+  });
+  const parsed = parseSettingsBackup(legacy);
+  assert.equal(parsed.ok, true);
+  if (!parsed.ok) return;
+  assert.deepEqual(parsed.backup.settings.defaultCountries, ['PH']);
+  assert.deepEqual(parsed.backup.settings.defaultLanguages, ['tgl']);
 });
 
 test('buildBackupFilename formats ISO date', () => {

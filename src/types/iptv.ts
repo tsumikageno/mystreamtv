@@ -132,8 +132,8 @@ export interface LoadProgress {
 export type NavSection = 'home' | 'live' | 'favorites' | 'settings' | 'about';
 
 export interface UserSettings {
-  defaultCountry: string;
-  defaultLanguage: string;
+  defaultCountries: string[];
+  defaultLanguages: string[];
   autoPlay: boolean;
   showAvailableOnly: boolean;
   proxyEnabled: boolean;

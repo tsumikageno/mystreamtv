@@ -1,5 +1,10 @@
 import type { CustomPlaylist, PlayableChannel, UserSettings } from '../types/iptv';
-import { DEFAULT_SETTINGS, MAX_RECENT_CHANNELS } from './storage';
+import {
+  DEFAULT_SETTINGS,
+  MAX_RECENT_CHANNELS,
+  normalizeCountryCodes,
+  normalizeLanguageCodes,
+} from './storage';
 
 export const BACKUP_APP_ID = 'mystreamtv';
 export const BACKUP_SCHEMA_VERSION = 1;
@@ -43,16 +48,13 @@ function sanitizeSettings(raw: unknown): UserSettings {
   if (!raw || typeof raw !== 'object') {
     return { ...DEFAULT_SETTINGS };
   }
-  const obj = raw as Partial<UserSettings>;
+  const obj = raw as Partial<UserSettings> & {
+    defaultCountry?: unknown;
+    defaultLanguage?: unknown;
+  };
   return {
-    defaultCountry:
-      typeof obj.defaultCountry === 'string' && obj.defaultCountry.trim()
-        ? obj.defaultCountry.trim()
-        : DEFAULT_SETTINGS.defaultCountry,
-    defaultLanguage:
-      typeof obj.defaultLanguage === 'string' && obj.defaultLanguage.trim()
-        ? obj.defaultLanguage.trim()
-        : DEFAULT_SETTINGS.defaultLanguage,
+    defaultCountries: normalizeCountryCodes(obj.defaultCountries, obj.defaultCountry),
+    defaultLanguages: normalizeLanguageCodes(obj.defaultLanguages, obj.defaultLanguage),
     autoPlay: typeof obj.autoPlay === 'boolean' ? obj.autoPlay : DEFAULT_SETTINGS.autoPlay,
     showAvailableOnly:
       typeof obj.showAvailableOnly === 'boolean'

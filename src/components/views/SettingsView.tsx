@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
 import type {
   CatalogAvailabilitySummary,
@@ -10,6 +10,7 @@ import { formatAvailabilityDate, formatLanguageCode } from '../../lib/iptvData';
 import { isValidProxyBaseUrl } from '../../lib/streamProxy';
 import { CustomPlaylistsSection } from '../CustomPlaylistsSection';
 import { BackupRestoreSection } from '../BackupRestoreSection';
+import { MultiSelectDropdown } from '../MultiSelectDropdown';
 import type { CurrentAppState } from '../../lib/backup';
 
 interface SettingsViewProps {
@@ -82,6 +83,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const formattedUpdatedAt = formatAvailabilityDate(availability.updatedAt);
   const hasValidProxyUrl = isValidProxyBaseUrl(settings.proxyBaseUrl);
 
+  const countryOptions = useMemo(
+    () =>
+      countries.map((country) => ({
+        value: country.code,
+        label: country.name,
+        prefix: country.flag || undefined,
+      })),
+    [countries]
+  );
+
+  const languageOptions = useMemo(
+    () =>
+      languages.map((code) => ({
+        value: code,
+        label: formatLanguageCode(code),
+        keywords: code,
+      })),
+    [languages]
+  );
+
   useEffect(() => {
     if (focusProxyNonce <= 0) return;
     proxySectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -131,67 +152,62 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </h2>
         </div>
 
-        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div className="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="min-w-0">
             <label
               htmlFor="default-country"
               className="block font-display text-base font-semibold text-[#FFFFFF]"
             >
-              Default Country Filter
+              Default Country Filters
             </label>
             <p className="mt-0.5 text-sm text-[#A1A1AA]">
-              Applied automatically to Live TV when you open MyStreamTV.
+              Select one or more countries to apply automatically in Live TV. Leave empty for all.
             </p>
           </div>
-          <select
+          <MultiSelectDropdown
             id="default-country"
-            value={settings.defaultCountry}
-            onChange={(e) => {
-              onUpdateSettings({ ...settings, defaultCountry: e.target.value });
-              flashNotice('Default country saved');
+            label="Default country filters"
+            allLabel="All Countries"
+            pluralNoun="Countries"
+            searchPlaceholder="Search countries..."
+            options={countryOptions}
+            selectedValues={settings.defaultCountries}
+            onChange={(nextCountries) => {
+              onUpdateSettings({ ...settings, defaultCountries: nextCountries });
+              flashNotice('Default countries saved');
             }}
-            data-tv-focusable="true"
-            className="h-11 px-4 rounded-xl bg-[#1A1A1A] border border-[#262626] text-sm font-medium text-[#FFFFFF] w-full sm:w-[260px] cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
-          >
-            <option value="ALL">All Countries</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.flag ? `${country.flag} ` : ''}
-                {country.name}
-              </option>
-            ))}
-          </select>
+            showChips
+            triggerTestId="settings-countries-filter"
+          />
         </div>
 
-        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div className="p-6 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="min-w-0">
             <label
               htmlFor="default-language"
               className="block font-display text-base font-semibold text-[#FFFFFF]"
             >
-              Default Language Filter
+              Default Language Filters
             </label>
             <p className="mt-0.5 text-sm text-[#A1A1AA]">
-              Filter channels based on country broadcast languages.
+              Pick multiple broadcast languages (e.g., English and Tagalog). Leave empty for all.
             </p>
           </div>
-          <select
+          <MultiSelectDropdown
             id="default-language"
-            value={settings.defaultLanguage}
-            onChange={(e) => {
-              onUpdateSettings({ ...settings, defaultLanguage: e.target.value });
-              flashNotice('Default language saved');
+            label="Default language filters"
+            allLabel="All Languages"
+            pluralNoun="Languages"
+            searchPlaceholder="Search languages..."
+            options={languageOptions}
+            selectedValues={settings.defaultLanguages}
+            onChange={(nextLanguages) => {
+              onUpdateSettings({ ...settings, defaultLanguages: nextLanguages });
+              flashNotice('Default languages saved');
             }}
-            data-tv-focusable="true"
-            className="h-11 px-4 rounded-xl bg-[#1A1A1A] border border-[#262626] text-sm font-medium text-[#FFFFFF] w-full sm:w-[260px] cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
-          >
-            <option value="all">All Languages</option>
-            {languages.map((code) => (
-              <option key={code} value={code}>
-                {formatLanguageCode(code)}
-              </option>
-            ))}
-          </select>
+            showChips
+            triggerTestId="settings-languages-filter"
+          />
         </div>
       </section>
 

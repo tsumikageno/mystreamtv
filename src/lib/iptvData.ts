@@ -319,8 +319,10 @@ function capitalize(value: string): string {
 export interface ChannelFilterOptions {
   search?: string;
   country?: string;
+  countries?: string[];
   category?: string;
   language?: string;
+  languages?: string[];
   availableOnly?: boolean;
   hasAvailabilityData?: boolean;
 }
@@ -330,17 +332,39 @@ export function filterChannels(
   options: ChannelFilterOptions
 ): PlayableChannel[] {
   const query = (options.search ?? '').trim().toLowerCase();
-  const country = (options.country ?? '').trim().toUpperCase();
   const category = (options.category ?? '').trim().toLowerCase();
-  const language = (options.language ?? '').trim().toLowerCase();
   const requireOnline = Boolean(options.availableOnly && options.hasAvailabilityData);
+
+  const countryList: string[] = [];
+  if (Array.isArray(options.countries)) {
+    for (const c of options.countries) {
+      const normalized = c.trim().toUpperCase();
+      if (normalized && normalized !== 'ALL') countryList.push(normalized);
+    }
+  } else if (options.country) {
+    const normalized = options.country.trim().toUpperCase();
+    if (normalized && normalized !== 'ALL') countryList.push(normalized);
+  }
+  const countrySet = countryList.length > 0 ? new Set(countryList) : null;
+
+  const languageList: string[] = [];
+  if (Array.isArray(options.languages)) {
+    for (const l of options.languages) {
+      const normalized = l.trim().toLowerCase();
+      if (normalized && normalized !== 'all') languageList.push(normalized);
+    }
+  } else if (options.language) {
+    const normalized = options.language.trim().toLowerCase();
+    if (normalized && normalized !== 'all') languageList.push(normalized);
+  }
+  const languageSet = languageList.length > 0 ? new Set(languageList) : null;
 
   if (
     !requireOnline &&
     !query &&
-    (!country || country === 'ALL') &&
+    !countrySet &&
     (!category || category === 'all') &&
-    (!language || language === 'all')
+    !languageSet
   ) {
     return channels;
   }
@@ -349,13 +373,13 @@ export function filterChannels(
     if (requireOnline && !channel.hasOnlineStream && !channel.isCustom) {
       return false;
     }
-    if (country && country !== 'ALL' && channel.countryCode !== country) {
+    if (countrySet && !countrySet.has(channel.countryCode)) {
       return false;
     }
     if (category && category !== 'all' && !channel.categories.includes(category)) {
       return false;
     }
-    if (language && language !== 'all' && !channel.languages.includes(language)) {
+    if (languageSet && !channel.languages.some((lang) => languageSet.has(lang))) {
       return false;
     }
     if (query) {

@@ -1,14 +1,15 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Menu, Search, X, Globe } from 'lucide-react';
 import type { NavSection, RawCountry } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';
+import { MultiSelectDropdown } from './MultiSelectDropdown';
 
 interface TopBarProps {
   activeSection: NavSection;
   searchQuery: string;
   onSearchChange: (value: string) => void;
-  selectedCountry: string;
-  onCountryChange: (code: string) => void;
+  selectedCountries: string[];
+  onCountriesChange: (codes: string[]) => void;
   countries: RawCountry[];
   onOpenMobileMenu: () => void;
 }
@@ -17,11 +18,21 @@ export const TopBar: React.FC<TopBarProps> = ({
   activeSection,
   searchQuery,
   onSearchChange,
-  selectedCountry,
-  onCountryChange,
+  selectedCountries,
+  onCountriesChange,
   countries,
   onOpenMobileMenu,
 }) => {
+  const countryOptions = useMemo(
+    () =>
+      countries.map((country) => ({
+        value: country.code,
+        label: country.name,
+        prefix: country.flag || undefined,
+      })),
+    [countries]
+  );
+
   const sectionLabel =
     activeSection === 'home'
       ? 'Home'
@@ -85,31 +96,21 @@ export const TopBar: React.FC<TopBarProps> = ({
           )}
         </div>
 
-        {/* Country dropdown */}
-        <div className="relative shrink-0">
-          <label htmlFor="country-filter" className="sr-only">
-            Filter by country
-          </label>
-          <Globe
-            className="w-4 h-4 text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none hidden sm:block"
-            aria-hidden={true}
-          />
-          <select
-            id="country-filter"
-            value={selectedCountry}
-            onChange={(e) => onCountryChange(e.target.value)}
-            data-tv-focusable="true"
-            className="h-11 px-2.5 sm:pl-9 sm:pr-8 rounded-xl bg-[#1A1A1A] border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] hover:border-[#3A3A3A] focus:border-[#06B6D4] transition-colors cursor-pointer max-w-[118px] sm:max-w-[205px] focus-visible:ring-2 focus-visible:ring-cyan-400"
-          >
-            <option value="ALL">All Countries</option>
-            {countries.map((country) => (
-              <option key={country.code} value={country.code}>
-                {country.flag ? `${country.flag} ` : ''}
-                {country.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* Multi-select country filter */}
+        <MultiSelectDropdown
+          id="country-filter"
+          label="Filter by countries"
+          allLabel="All Countries"
+          pluralNoun="Countries"
+          searchPlaceholder="Search countries..."
+          options={countryOptions}
+          selectedValues={selectedCountries}
+          onChange={onCountriesChange}
+          leadingIcon={<Globe className="w-4 h-4" />}
+          align="right"
+          compact
+          triggerTestId="topbar-country-filter"
+        />
       </div>
     </header>
   );

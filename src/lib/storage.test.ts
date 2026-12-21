@@ -69,8 +69,8 @@ test('settings load defaults and persist updates', () => {
   assert.equal(DEFAULT_SETTINGS.proxyBaseUrl, '');
 
   const custom = {
-    defaultCountry: 'US',
-    defaultLanguage: 'eng',
+    defaultCountries: ['PH', 'US'],
+    defaultLanguages: ['eng', 'tgl'],
     autoPlay: false,
     showAvailableOnly: false,
     proxyEnabled: true,
@@ -79,14 +79,14 @@ test('settings load defaults and persist updates', () => {
   saveSettings(custom, store);
   assert.deepEqual(loadSettings(store), custom);
 
-  // Older saved settings without newer flags default cleanly
+  // Older saved settings with single defaultCountry/defaultLanguage migrate cleanly
   store.setItem(
     'mystreamtv:settings',
     JSON.stringify({ defaultCountry: 'JP', defaultLanguage: 'jpn', autoPlay: true })
   );
   assert.deepEqual(loadSettings(store), {
-    defaultCountry: 'JP',
-    defaultLanguage: 'jpn',
+    defaultCountries: ['JP'],
+    defaultLanguages: ['jpn'],
     autoPlay: true,
     showAvailableOnly: true,
     proxyEnabled: false,

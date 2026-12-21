@@ -139,13 +139,24 @@ test('joinIptvCatalog deduplicates streams, prioritizes HTTPS & quality, and pre
   assert.deepEqual(alpha.categoryNames, ['News']);
 });
 
-test('filterChannels filters by search, country, category, and language', () => {
+test('filterChannels filters by search, country, category, and language (single & multi)', () => {
   const catalog = joinIptvCatalog(baseInput);
 
   assert.equal(filterChannels(catalog.channels, { search: 'alpha 24/7' }).length, 1);
   assert.equal(filterChannels(catalog.channels, { country: 'JP' })[0].id, 'beta.jp');
+  assert.equal(filterChannels(catalog.channels, { countries: ['US', 'JP'] }).length, 2);
+  assert.equal(filterChannels(catalog.channels, { countries: [] }).length, 2);
   assert.equal(filterChannels(catalog.channels, { category: 'sports' })[0].id, 'beta.jp');
   assert.equal(filterChannels(catalog.channels, { language: 'jpn' })[0].id, 'beta.jp');
+  assert.equal(filterChannels(catalog.channels, { languages: ['eng', 'jpn'] }).length, 2);
+  assert.equal(
+    filterChannels(catalog.channels, { countries: ['US'], languages: ['jpn'] }).length,
+    0
+  );
+  assert.equal(
+    filterChannels(catalog.channels, { countries: ['US', 'JP'], languages: ['eng'] }).length,
+    1
+  );
   assert.equal(filterChannels(catalog.channels, { search: 'nonexistent' }).length, 0);
 });
 

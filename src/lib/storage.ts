@@ -11,13 +11,61 @@ export const STORAGE_KEYS = {
 export const MAX_RECENT_CHANNELS = 24;
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  defaultCountry: 'ALL',
-  defaultLanguage: 'all',
+  defaultCountries: [],
+  defaultLanguages: [],
   autoPlay: true,
   showAvailableOnly: true,
   proxyEnabled: false,
   proxyBaseUrl: '',
 };
+
+export function normalizeCountryCodes(rawList: unknown, legacySingle?: unknown): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  if (Array.isArray(rawList)) {
+    for (const item of rawList) {
+      if (typeof item === 'string') {
+        const code = item.trim().toUpperCase();
+        if (code && code !== 'ALL' && !seen.has(code)) {
+          seen.add(code);
+          out.push(code);
+        }
+      }
+    }
+    return out;
+  }
+  if (typeof legacySingle === 'string') {
+    const code = legacySingle.trim().toUpperCase();
+    if (code && code !== 'ALL') {
+      return [code];
+    }
+  }
+  return out;
+}
+
+export function normalizeLanguageCodes(rawList: unknown, legacySingle?: unknown): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  if (Array.isArray(rawList)) {
+    for (const item of rawList) {
+      if (typeof item === 'string') {
+        const code = item.trim().toLowerCase();
+        if (code && code !== 'all' && !seen.has(code)) {
+          seen.add(code);
+          out.push(code);
+        }
+      }
+    }
+    return out;
+  }
+  if (typeof legacySingle === 'string') {
+    const code = legacySingle.trim().toLowerCase();
+    if (code && code !== 'all') {
+      return [code];
+    }
+  }
+  return out;
+}
 
 export interface StorageAdapter {
   getItem(key: string): string | null;
@@ -98,16 +146,13 @@ export function loadSettings(adapter: StorageAdapter | null = getDefaultStorage(
   try {
     const raw = adapter.getItem(STORAGE_KEYS.settings);
     if (!raw) return { ...DEFAULT_SETTINGS };
-    const parsed = JSON.parse(raw) as Partial<UserSettings>;
+    const parsed = JSON.parse(raw) as Partial<UserSettings> & {
+      defaultCountry?: unknown;
+      defaultLanguage?: unknown;
+    };
     return {
-      defaultCountry:
-        typeof parsed.defaultCountry === 'string' && parsed.defaultCountry
-          ? parsed.defaultCountry
-          : DEFAULT_SETTINGS.defaultCountry,
-      defaultLanguage:
-        typeof parsed.defaultLanguage === 'string' && parsed.defaultLanguage
-          ? parsed.defaultLanguage
-          : DEFAULT_SETTINGS.defaultLanguage,
+      defaultCountries: normalizeCountryCodes(parsed.defaultCountries, parsed.defaultCountry),
+      defaultLanguages: normalizeLanguageCodes(parsed.defaultLanguages, parsed.defaultLanguage),
       autoPlay:
         typeof parsed.autoPlay === 'boolean' ? parsed.autoPlay : DEFAULT_SETTINGS.autoPlay,
       showAvailableOnly:

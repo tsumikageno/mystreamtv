@@ -13,6 +13,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   defaultCountry: 'ALL',
   defaultLanguage: 'all',
   autoPlay: true,
+  showAvailableOnly: true,
 };
 
 export interface StorageAdapter {
@@ -106,6 +107,10 @@ export function loadSettings(adapter: StorageAdapter | null = getDefaultStorage(
           : DEFAULT_SETTINGS.defaultLanguage,
       autoPlay:
         typeof parsed.autoPlay === 'boolean' ? parsed.autoPlay : DEFAULT_SETTINGS.autoPlay,
+      showAvailableOnly:
+        typeof parsed.showAvailableOnly === 'boolean'
+          ? parsed.showAvailableOnly
+          : DEFAULT_SETTINGS.showAvailableOnly,
     };
   } catch {
     return { ...DEFAULT_SETTINGS };

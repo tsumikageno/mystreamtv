@@ -20,6 +20,8 @@ interface HomeViewProps {
   onOpenFavorites: () => void;
   hasActiveSearchOrFilter: boolean;
   filteredPreview: PlayableChannel[];
+  showingAvailableOnly?: boolean;
+  onDisableAvailableOnly?: () => void;
 }
 
 export const HomeView: React.FC<HomeViewProps> = ({
@@ -37,6 +39,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onOpenFavorites,
   hasActiveSearchOrFilter,
   filteredPreview,
+  showingAvailableOnly = false,
+  onDisableAvailableOnly,
 }) => {
   const quickCategories = sortCategoriesForFilterBar(categories).slice(0, 8);
 
@@ -85,6 +89,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
               />
             ))}
           </div>
+        )}
+      </div>
+    );
+  }
+
+  if (!featured && totalChannels === 0) {
+    return (
+      <div className="bg-[#111111] border border-[#262626] rounded-2xl p-12 text-center flex flex-col items-center">
+        <h1 className="font-display text-2xl font-bold text-[#FFFFFF] mb-2">
+          No verified online channels right now
+        </h1>
+        <p className="text-sm text-[#A1A1AA] max-w-md mb-6">
+          {showingAvailableOnly
+            ? 'The availability list did not match any playable channels. You can browse the full iptv-org catalog instead.'
+            : 'No playable channels are currently available.'}
+        </p>
+        {showingAvailableOnly && onDisableAvailableOnly && (
+          <button
+            type="button"
+            onClick={onDisableAvailableOnly}
+            data-tv-focusable="true"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+          >
+            Show full catalog
+          </button>
         )}
       </div>
     );

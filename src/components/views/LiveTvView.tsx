@@ -12,6 +12,8 @@ interface LiveTvViewProps {
   onToggleFavorite: (channelId: string) => void;
   activeFilterSummary: string | null;
   onResetFilters: () => void;
+  showingAvailableOnly?: boolean;
+  onDisableAvailableOnly?: () => void;
 }
 
 export const LiveTvView: React.FC<LiveTvViewProps> = ({
@@ -23,6 +25,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   onToggleFavorite,
   activeFilterSummary,
   onResetFilters,
+  showingAvailableOnly = false,
+  onDisableAvailableOnly,
 }) => {
   const visibleChannels = channels.slice(0, visibleCount);
   const remaining = Math.max(0, channels.length - visibleChannels.length);
@@ -38,6 +42,7 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             Showing {visibleChannels.length.toLocaleString()} of{' '}
             {channels.length.toLocaleString()}{' '}
             {channels.length === 1 ? 'channel' : 'channels'}
+            {showingAvailableOnly ? ' (available only)' : ''}
             {activeFilterSummary ? ` · ${activeFilterSummary}` : ''}
           </p>
         </div>
@@ -64,16 +69,30 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
             No channels found
           </h2>
           <p className="text-sm text-[#A1A1AA] max-w-md mb-6">
-            Your current search or filter combination returned zero playable streams.
+            {showingAvailableOnly
+              ? 'No verified online channels match your current filters. You can clear filters or show the full iptv-org catalog.'
+              : 'Your current search or filter combination returned zero playable streams.'}
           </p>
-          <button
-            type="button"
-            onClick={onResetFilters}
-            data-tv-focusable="true"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
-          >
-            Clear all filters
-          </button>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={onResetFilters}
+              data-tv-focusable="true"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] font-semibold text-sm transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              Clear all filters
+            </button>
+            {showingAvailableOnly && onDisableAvailableOnly && (
+              <button
+                type="button"
+                onClick={onDisableAvailableOnly}
+                data-tv-focusable="true"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#1A1A1A] border border-[#262626] hover:bg-[#262626] text-[#FFFFFF] font-medium text-sm transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                Show full catalog
+              </button>
+            )}
+          </div>
         </div>
       ) : (
         <>

@@ -10,7 +10,10 @@ import type {
   RawCountry,
   RawLogo,
   RawStream,
+  StreamAvailabilityData,
 } from '../types/iptv';
+
+export const AVAILABLE_STREAMS_URL = '/data/available-streams.json';
 
 export const IPTV_API_ENDPOINTS = {
   channels: 'https://iptv-org.github.io/api/channels.json',
@@ -60,6 +63,63 @@ function scoreLogoCandidate(logo: RawLogo): number {
   return score;
 }
 
+export function parseAvailableStreamsPayload(payload: unknown): StreamAvailabilityData | null {
+  let rawList: unknown[] | null = null;
+  let updatedAt: string | null = null;
+
+  if (Array.isArray(payload)) {
+    rawList = payload;
+  } else if (payload && typeof payload === 'object') {
+    const obj = payload as Record<string, unknown>;
+    if (typeof obj.updatedAt === 'string' && obj.updatedAt.trim()) {
+      updatedAt = obj.updatedAt.trim();
+    } else if (typeof obj.updated_at === 'string' && obj.updated_at.trim()) {
+      updatedAt = obj.updated_at.trim();
+    }
+
+    const candidate = obj.streams ?? obj.urls ?? obj.available ?? obj.availableStreams;
+    if (Array.isArray(candidate)) {
+      rawList = candidate;
+    }
+  }
+
+  if (!rawList) return null;
+
+  const urls = new Set<string>();
+  for (const item of rawList) {
+    const rawUrl =
+      typeof item === 'string'
+        ? item
+        : item && typeof item === 'object' && typeof (item as { url?: unknown }).url === 'string'
+          ? (item as { url: string }).url
+          : null;
+    if (isPlayableHttpUrl(rawUrl)) {
+      urls.add(rawUrl.trim());
+    }
+  }
+
+  return {
+    urls,
+    updatedAt,
+    totalVerified: urls.size,
+  };
+}
+
+export function formatAvailabilityDate(updatedAt: string | null | undefined): string | null {
+  if (!updatedAt) return null;
+  const parsed = new Date(updatedAt);
+  if (Number.isNaN(parsed.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+    }).format(parsed);
+  } catch {
+    return updatedAt;
+  }
+}
+
 export interface JoinInput {
   channels: RawChannel[];
   streams: RawStream[];
@@ -67,9 +127,12 @@ export interface JoinInput {
   categories: RawCategory[];
   countries: RawCountry[];
   blocklist: RawBlocklistEntry[];
+  availability?: StreamAvailabilityData | null;
 }
 
 export function joinIptvCatalog(input: JoinInput): IptvCatalog {
+  const availability = input.availability ?? null;
+  const availableUrls = availability?.urls ?? null;
   const blockedIds = new Set<string>();
   for (const entry of input.blocklist) {
     if (entry && entry.channel) {
@@ -130,6 +193,7 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
       feed: stream.feed ? String(stream.feed).trim() : null,
       isHttps: /^https:\/\//i.test(cleanUrl),
       isHls: isHlsUrl(cleanUrl),
+      isOnline: availableUrls ? availableUrls.has(cleanUrl) : false,
       referrer: stream.referrer ?? null,
       userAgent: stream.user_agent ?? null,
     };
@@ -156,8 +220,9 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     const streams = streamsByChannel.get(raw.id);
     if (!streams || streams.length === 0) continue;
 
-    // Prioritize HTTPS, then HLS (.m3u8), then higher vertical resolution
+    // Prioritize verified online streams, then HTTPS, then HLS (.m3u8), then higher vertical resolution
     streams.sort((a, b) => {
+      if (Boolean(a.isOnline) !== Boolean(b.isOnline)) return a.isOnline ? -1 : 1;
       if (a.isHttps !== b.isHttps) return a.isHttps ? -1 : 1;
       if (a.isHls !== b.isHls) return a.isHls ? -1 : 1;
       const qa = parseQualityScore(a.quality);
@@ -175,6 +240,8 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     for (const c of categories) activeCategoryIds.add(c);
     for (const l of languages) activeLanguages.add(l);
 
+    const onlineStreamCount = streams.reduce((acc, s) => acc + (s.isOnline ? 1 : 0), 0);
+
     const channel: PlayableChannel = {
       id: raw.id,
       name: raw.name.trim(),
@@ -188,6 +255,8 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
       logoUrl: logoMap.get(raw.id) ?? null,
       streams,
       hasHttpsStream: streams.some((s) => s.isHttps),
+      hasOnlineStream: onlineStreamCount > 0,
+      onlineStreamCount,
       website: raw.website ?? null,
       network: raw.network ?? null,
     };
@@ -196,14 +265,22 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     channelById.set(channel.id, channel);
   }
 
-  // Sort channels cleanly: prioritize channels with HTTPS + logo first, then alphabetically
+  // Sort channels cleanly: prioritize verified online channels, then HTTPS + logo, then alphabetically
   playableChannels.sort((a, b) => {
+    if (Boolean(a.hasOnlineStream) !== Boolean(b.hasOnlineStream)) {
+      return a.hasOnlineStream ? -1 : 1;
+    }
     if (a.hasHttpsStream !== b.hasHttpsStream) return a.hasHttpsStream ? -1 : 1;
     const aHasLogo = Boolean(a.logoUrl);
     const bHasLogo = Boolean(b.logoUrl);
     if (aHasLogo !== bHasLogo) return aHasLogo ? -1 : 1;
     return a.name.localeCompare(b.name);
   });
+
+  const onlineChannelCount = playableChannels.reduce(
+    (acc, ch) => acc + (ch.hasOnlineStream ? 1 : 0),
+    0
+  );
 
   const activeCategories = input.categories
     .filter((c) => activeCategoryIds.has(c.id.toLowerCase()))
@@ -224,6 +301,12 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     totalRawChannels: input.channels.length,
     blockedCount: blockedIds.size,
     loadedAt: Date.now(),
+    availability: {
+      loaded: Boolean(availability),
+      updatedAt: availability?.updatedAt ?? null,
+      verifiedStreamCount: availability?.totalVerified ?? 0,
+      onlineChannelCount,
+    },
   };
 }
 
@@ -237,6 +320,8 @@ export interface ChannelFilterOptions {
   country?: string;
   category?: string;
   language?: string;
+  availableOnly?: boolean;
+  hasAvailabilityData?: boolean;
 }
 
 export function filterChannels(
@@ -247,12 +332,22 @@ export function filterChannels(
   const country = (options.country ?? '').trim().toUpperCase();
   const category = (options.category ?? '').trim().toLowerCase();
   const language = (options.language ?? '').trim().toLowerCase();
+  const requireOnline = Boolean(options.availableOnly && options.hasAvailabilityData);
 
-  if (!query && (!country || country === 'ALL') && (!category || category === 'all') && (!language || language === 'all')) {
+  if (
+    !requireOnline &&
+    !query &&
+    (!country || country === 'ALL') &&
+    (!category || category === 'all') &&
+    (!language || language === 'all')
+  ) {
     return channels;
   }
 
   return channels.filter((channel) => {
+    if (requireOnline && !channel.hasOnlineStream) {
+      return false;
+    }
     if (country && country !== 'ALL' && channel.countryCode !== country) {
       return false;
     }
@@ -374,6 +469,22 @@ export function classifyPlaybackError(params: {
   };
 }
 
+async function fetchAvailableStreams(forceRefresh = false): Promise<StreamAvailabilityData | null> {
+  try {
+    const res = await fetch(AVAILABLE_STREAMS_URL, {
+      cache: forceRefresh ? 'reload' : 'default',
+    });
+    if (!res.ok) return null;
+    const rawText = (await res.text()).trim();
+    // Guard against SPA HTML fallbacks returning HTTP 200 when file is absent
+    if (!rawText || rawText.startsWith('<')) return null;
+    const parsed: unknown = JSON.parse(rawText);
+    return parseAvailableStreamsPayload(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export async function loadIptvCatalog(
   onProgress?: (progress: LoadProgress) => void,
   forceRefresh = false
@@ -415,14 +526,16 @@ export async function loadIptvCatalog(
         percent: 8,
       });
 
-      const [categories, countries, blocklist, logos, channels, streams] = await Promise.all([
-        track<RawCategory[]>(IPTV_API_ENDPOINTS.categories, 'categories'),
-        track<RawCountry[]>(IPTV_API_ENDPOINTS.countries, 'countries'),
-        track<RawBlocklistEntry[]>(IPTV_API_ENDPOINTS.blocklist, 'blocklist'),
-        track<RawLogo[]>(IPTV_API_ENDPOINTS.logos, 'channel logos'),
-        track<RawChannel[]>(IPTV_API_ENDPOINTS.channels, 'channel directory'),
-        track<RawStream[]>(IPTV_API_ENDPOINTS.streams, 'live streams'),
-      ]);
+      const [categories, countries, blocklist, logos, channels, streams, availability] =
+        await Promise.all([
+          track<RawCategory[]>(IPTV_API_ENDPOINTS.categories, 'categories'),
+          track<RawCountry[]>(IPTV_API_ENDPOINTS.countries, 'countries'),
+          track<RawBlocklistEntry[]>(IPTV_API_ENDPOINTS.blocklist, 'blocklist'),
+          track<RawLogo[]>(IPTV_API_ENDPOINTS.logos, 'channel logos'),
+          track<RawChannel[]>(IPTV_API_ENDPOINTS.channels, 'channel directory'),
+          track<RawStream[]>(IPTV_API_ENDPOINTS.streams, 'live streams'),
+          fetchAvailableStreams(forceRefresh),
+        ]);
 
       onProgress?.({
         step: 7,
@@ -438,6 +551,7 @@ export async function loadIptvCatalog(
         categories,
         countries,
         blocklist,
+        availability,
       });
 
       memoryCache = catalog;

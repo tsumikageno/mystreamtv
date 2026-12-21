@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {
   classifyPlaybackError,
   filterChannels,
+  formatAvailabilityDate,
   getChannelInitials,
   joinIptvCatalog,
+  parseAvailableStreamsPayload,
   sortCategoriesForFilterBar,
 } from './iptvData';
 
@@ -181,4 +183,80 @@ test('sortCategoriesForFilterBar puts news/sports/documentary ahead of weather',
     sorted.map((c) => c.id),
     ['news', 'sports', 'documentary', 'weather']
   );
+});
+
+test('parseAvailableStreamsPayload supports flat arrays, wrapped objects, and rejects invalid inputs', () => {
+  const flat = parseAvailableStreamsPayload([
+    'https://example.com/a.m3u8',
+    '  https://example.com/a.m3u8  ',
+    'not-a-url',
+    'http://example.com/b.m3u8',
+  ]);
+  assert.ok(flat);
+  assert.equal(flat.totalVerified, 2);
+  assert.equal(flat.updatedAt, null);
+  assert.equal(flat.urls.has('https://example.com/a.m3u8'), true);
+  assert.equal(flat.urls.has('http://example.com/b.m3u8'), true);
+
+  const wrapped = parseAvailableStreamsPayload({
+    updatedAt: '2026-12-20T08:00:00Z',
+    streams: [
+      { url: 'https://example.com/c.m3u8' },
+      'https://example.com/d.m3u8',
+    ],
+  });
+  assert.ok(wrapped);
+  assert.equal(wrapped.updatedAt, '2026-12-20T08:00:00Z');
+  assert.equal(wrapped.totalVerified, 2);
+
+  assert.equal(parseAvailableStreamsPayload(null), null);
+  assert.equal(parseAvailableStreamsPayload({ foo: 'bar' }), null);
+  assert.equal(parseAvailableStreamsPayload('<html>nope</html>'), null);
+});
+
+test('joinIptvCatalog and filterChannels honor availability data and prioritize online streams', () => {
+  const availability = parseAvailableStreamsPayload({
+    updatedAt: '2026-12-20T08:00:00Z',
+    streams: ['http://example.com/alpha-low.m3u8', 'https://example.com/beta.m3u8'],
+  });
+  const catalog = joinIptvCatalog({ ...baseInput, availability });
+
+  assert.equal(catalog.availability.loaded, true);
+  assert.equal(catalog.availability.onlineChannelCount, 2);
+  assert.equal(catalog.availability.updatedAt, '2026-12-20T08:00:00Z');
+
+  // Online stream is prioritized first even though the offline stream is HTTPS/1080p
+  const alpha = catalog.channelById.get('alpha.us');
+  assert.ok(alpha);
+  assert.equal(alpha.hasOnlineStream, true);
+  assert.equal(alpha.onlineStreamCount, 1);
+  assert.equal(alpha.streams[0].url, 'http://example.com/alpha-low.m3u8');
+  assert.equal(alpha.streams[0].isOnline, true);
+  assert.equal(alpha.streams[1].isOnline, false);
+
+  // Filter hides offline channels only when both availableOnly and hasAvailabilityData are true
+  const partialAvailability = parseAvailableStreamsPayload(['https://example.com/beta.m3u8']);
+  const partialCatalog = joinIptvCatalog({ ...baseInput, availability: partialAvailability });
+  assert.equal(partialCatalog.channels[0].id, 'beta.jp');
+  assert.equal(
+    filterChannels(partialCatalog.channels, { availableOnly: true, hasAvailabilityData: true })
+      .length,
+    1
+  );
+  assert.equal(
+    filterChannels(partialCatalog.channels, { availableOnly: false, hasAvailabilityData: true })
+      .length,
+    2
+  );
+  assert.equal(
+    filterChannels(partialCatalog.channels, { availableOnly: true, hasAvailabilityData: false })
+      .length,
+    2
+  );
+});
+
+test('formatAvailabilityDate formats valid ISO dates and returns null for invalid values', () => {
+  assert.ok(formatAvailabilityDate('2026-12-20T08:00:00Z'));
+  assert.equal(formatAvailabilityDate(null), null);
+  assert.equal(formatAvailabilityDate('not-a-date'), null);
 });

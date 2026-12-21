@@ -99,7 +99,14 @@ export default function App() {
   // Reset pagination whenever filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
-  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, activeSection]);
+  }, [
+    searchQuery,
+    selectedCountry,
+    selectedCategory,
+    settings.defaultLanguage,
+    settings.showAvailableOnly,
+    activeSection,
+  ]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
 
@@ -196,6 +203,18 @@ export default function App() {
     },
   });
 
+  const availabilityFilterActive = Boolean(
+    catalog?.availability.loaded && settings.showAvailableOnly
+  );
+
+  const discoverableChannels = useMemo(() => {
+    if (!catalog) return [];
+    return filterChannels(catalog.channels, {
+      availableOnly: settings.showAvailableOnly,
+      hasAvailabilityData: catalog.availability.loaded,
+    });
+  }, [catalog, settings.showAvailableOnly]);
+
   const filteredChannels = useMemo(() => {
     if (!catalog) return [];
     return filterChannels(catalog.channels, {
@@ -203,8 +222,17 @@ export default function App() {
       country: selectedCountry,
       category: selectedCategory,
       language: settings.defaultLanguage,
+      availableOnly: settings.showAvailableOnly,
+      hasAvailabilityData: catalog.availability.loaded,
     });
-  }, [catalog, searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage]);
+  }, [
+    catalog,
+    searchQuery,
+    selectedCountry,
+    selectedCategory,
+    settings.defaultLanguage,
+    settings.showAvailableOnly,
+  ]);
 
   const favoriteChannels = useMemo(() => {
     if (!catalog) return [];
@@ -212,6 +240,11 @@ export default function App() {
       .map((id) => catalog.channelById.get(id))
       .filter((ch): ch is PlayableChannel => Boolean(ch));
   }, [catalog, favoriteIds]);
+
+  const homeFavoriteChannels = useMemo(() => {
+    if (!availabilityFilterActive) return favoriteChannels;
+    return favoriteChannels.filter((ch) => ch.hasOnlineStream);
+  }, [favoriteChannels, availabilityFilterActive]);
 
   const filteredFavorites = useMemo(() => {
     if (!searchQuery.trim() && selectedCountry === 'ALL' && selectedCategory === 'all') {
@@ -226,23 +259,24 @@ export default function App() {
 
   const recentChannels = useMemo(() => {
     if (!catalog) return [];
-    return recentIds
+    const list = recentIds
       .map((id) => catalog.channelById.get(id))
       .filter((ch): ch is PlayableChannel => Boolean(ch));
-  }, [catalog, recentIds]);
+    return availabilityFilterActive ? list.filter((ch) => ch.hasOnlineStream) : list;
+  }, [catalog, recentIds, availabilityFilterActive]);
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
-    return pickFeaturedChannel(catalog.channels, recentIds, favoriteIds);
-  }, [catalog, recentIds, favoriteIds]);
+    return pickFeaturedChannel(discoverableChannels, recentIds, favoriteIds);
+  }, [catalog, discoverableChannels, recentIds, favoriteIds]);
 
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(catalog.channels, {
+    return filterChannels(discoverableChannels, {
       country: settings.defaultCountry,
       language: settings.defaultLanguage,
     });
-  }, [catalog, settings.defaultCountry, settings.defaultLanguage]);
+  }, [catalog, discoverableChannels, settings.defaultCountry, settings.defaultLanguage]);
 
   const activeFilterSummary = useMemo(() => {
     const parts: string[] = [];
@@ -321,7 +355,7 @@ export default function App() {
           setActiveSection(section);
           scrollMainToTop();
         }}
-        totalChannels={catalog.channels.length}
+        totalChannels={discoverableChannels.length}
         favoritesCount={favoriteChannels.length}
         categories={catalog.categories}
         selectedCategory={selectedCategory}
@@ -363,11 +397,11 @@ export default function App() {
             <HomeView
               featured={featuredChannel}
               recentChannels={recentChannels}
-              favoriteChannels={favoriteChannels}
+              favoriteChannels={homeFavoriteChannels}
               recommendedChannels={recommendedChannels}
               favoriteSet={favoriteSet}
               categories={catalog.categories}
-              totalChannels={catalog.channels.length}
+              totalChannels={discoverableChannels.length}
               totalCountries={catalog.countries.length}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
@@ -375,6 +409,10 @@ export default function App() {
               onOpenFavorites={() => setActiveSection('favorites')}
               hasActiveSearchOrFilter={hasActiveSearchOrFilter}
               filteredPreview={filteredChannels}
+              showingAvailableOnly={availabilityFilterActive}
+              onDisableAvailableOnly={() =>
+                handleUpdateSettings({ ...settings, showAvailableOnly: false })
+              }
             />
           )}
 
@@ -388,6 +426,10 @@ export default function App() {
               onToggleFavorite={handleToggleFavorite}
               activeFilterSummary={activeFilterSummary}
               onResetFilters={handleResetFilters}
+              showingAvailableOnly={availabilityFilterActive}
+              onDisableAvailableOnly={() =>
+                handleUpdateSettings({ ...settings, showAvailableOnly: false })
+              }
             />
           )}
 
@@ -408,6 +450,7 @@ export default function App() {
               languages={catalog.languages}
               totalChannels={catalog.channels.length}
               blockedCount={catalog.blockedCount}
+              availability={catalog.availability}
               favoritesCount={favoriteChannels.length}
               recentCount={recentChannels.length}
               onClearCacheAndReload={() => void fetchCatalog(true)}

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
-import type { RawCountry, UserSettings } from '../../types/iptv';
-import { formatLanguageCode } from '../../lib/iptvData';
+import type { CatalogAvailabilitySummary, RawCountry, UserSettings } from '../../types/iptv';
+import { formatAvailabilityDate, formatLanguageCode } from '../../lib/iptvData';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -10,6 +10,7 @@ interface SettingsViewProps {
   languages: string[];
   totalChannels: number;
   blockedCount: number;
+  availability: CatalogAvailabilitySummary;
   favoritesCount: number;
   recentCount: number;
   onClearCacheAndReload: () => void;
@@ -35,6 +36,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   languages,
   totalChannels,
   blockedCount,
+  availability,
   favoritesCount,
   recentCount,
   onClearCacheAndReload,
@@ -44,6 +46,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [confirmClearFavs, setConfirmClearFavs] = useState(false);
   const [confirmClearRecent, setConfirmClearRecent] = useState(false);
   const [savedNotice, setSavedNotice] = useState<string | null>(null);
+  const formattedUpdatedAt = formatAvailabilityDate(availability.updatedAt);
 
   const flashNotice = (msg: string) => {
     setSavedNotice(msg);
@@ -72,8 +75,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         )}
       </div>
 
-      {/* Preferences */}
+      {/* Catalog Filters */}
       <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
+        <div className="px-6 py-4">
+          <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">
+            Catalog Filters
+          </h2>
+        </div>
+
         <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <label
@@ -136,6 +145,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             ))}
           </select>
         </div>
+      </section>
+
+      {/* Playback */}
+      <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
+        <div className="px-6 py-4">
+          <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">
+            Playback
+          </h2>
+        </div>
 
         <div className="p-6 flex items-center justify-between gap-4">
           <div>
@@ -163,6 +181,64 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             <span
               className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
                 settings.autoPlay ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
+              Show available channels only
+            </p>
+            <p className="mt-0.5 text-sm text-[#A1A1AA]">
+              Hide channels with no verified online streams from Home, Live TV, and category views.
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-2 text-xs">
+              {availability.loaded ? (
+                <span
+                  data-testid="availability-status"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#06B6D4]/10 border border-[#06B6D4]/25 text-[#22D3EE] tabular-nums"
+                >
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  {availability.onlineChannelCount.toLocaleString()} online{' '}
+                  {availability.onlineChannelCount === 1 ? 'channel' : 'channels'} verified
+                  {formattedUpdatedAt ? ` · Updated ${formattedUpdatedAt}` : ''}
+                </span>
+              ) : (
+                <span
+                  data-testid="availability-status"
+                  className="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-[#1A1A1A] border border-[#262626] text-[#A1A1AA]"
+                >
+                  Availability list not found — showing full iptv-org catalog
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.showAvailableOnly}
+            aria-label="Show available channels only"
+            data-testid="toggle-available-only"
+            data-tv-focusable="true"
+            onClick={() => {
+              const nextValue = !settings.showAvailableOnly;
+              onUpdateSettings({ ...settings, showAvailableOnly: nextValue });
+              flashNotice(
+                nextValue ? 'Showing available channels only' : 'Showing full channel catalog'
+              );
+            }}
+            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              settings.showAvailableOnly ? 'bg-[#06B6D4]' : 'bg-[#1A1A1A] border border-[#262626]'
+            }`}
+          >
+            <span
+              className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
+                settings.showAvailableOnly ? 'translate-x-7' : 'translate-x-1'
               }`}
             />
           </button>

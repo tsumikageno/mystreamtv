@@ -62,10 +62,28 @@ test('recent channels deduplicate, move to front, and cap at max', () => {
 test('settings load defaults and persist updates', () => {
   const store = createMemoryStorage();
   assert.deepEqual(loadSettings(store), DEFAULT_SETTINGS);
+  assert.equal(DEFAULT_SETTINGS.showAvailableOnly, true);
 
-  const custom = { defaultCountry: 'US', defaultLanguage: 'eng', autoPlay: false };
+  const custom = {
+    defaultCountry: 'US',
+    defaultLanguage: 'eng',
+    autoPlay: false,
+    showAvailableOnly: false,
+  };
   saveSettings(custom, store);
   assert.deepEqual(loadSettings(store), custom);
+
+  // Older saved settings without showAvailableOnly default it to true
+  store.setItem(
+    'mystreamtv:settings',
+    JSON.stringify({ defaultCountry: 'JP', defaultLanguage: 'jpn', autoPlay: true })
+  );
+  assert.deepEqual(loadSettings(store), {
+    defaultCountry: 'JP',
+    defaultLanguage: 'jpn',
+    autoPlay: true,
+    showAvailableOnly: true,
+  });
 });
 
 test('sidebar collapsed state defaults to false and persists changes', () => {

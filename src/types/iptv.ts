@@ -58,8 +58,22 @@ export interface ChannelStream {
   feed: string | null;
   isHttps: boolean;
   isHls: boolean;
+  isOnline?: boolean;
   referrer?: string | null;
   userAgent?: string | null;
+}
+
+export interface StreamAvailabilityData {
+  urls: Set<string>;
+  updatedAt: string | null;
+  totalVerified: number;
+}
+
+export interface CatalogAvailabilitySummary {
+  loaded: boolean;
+  updatedAt: string | null;
+  verifiedStreamCount: number;
+  onlineChannelCount: number;
 }
 
 export interface PlayableChannel {
@@ -75,6 +89,8 @@ export interface PlayableChannel {
   logoUrl: string | null;
   streams: ChannelStream[];
   hasHttpsStream: boolean;
+  hasOnlineStream?: boolean;
+  onlineStreamCount?: number;
   website: string | null;
   network: string | null;
 }
@@ -88,6 +104,7 @@ export interface IptvCatalog {
   totalRawChannels: number;
   blockedCount: number;
   loadedAt: number;
+  availability: CatalogAvailabilitySummary;
 }
 
 export interface LoadProgress {
@@ -103,6 +120,7 @@ export interface UserSettings {
   defaultCountry: string;
   defaultLanguage: string;
   autoPlay: boolean;
+  showAvailableOnly: boolean;
 }
 
 export interface PlaybackErrorInfo {

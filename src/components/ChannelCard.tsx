@@ -24,6 +24,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
 
   return (
     <article
+      data-online={channel.hasOnlineStream ? 'true' : undefined}
       className={`group relative bg-[#111111] border border-[#262626] rounded-2xl transition-colors hover:bg-[#1A1A1A] hover:border-[#3A3A3A] ${
         layout === 'row' ? 'w-[260px] sm:w-[276px] shrink-0' : 'w-full'
       }`}
@@ -32,7 +33,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         type="button"
         onClick={() => onPlay(channel)}
         data-tv-focusable="true"
-        aria-label={`Play ${channel.name}`}
+        aria-label={`Play ${channel.name}${channel.hasOnlineStream ? ' (online)' : ''}`}
         className="w-full text-left p-4 pr-10 rounded-2xl flex flex-col gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <div className="flex items-center gap-3 min-w-0">
@@ -44,6 +45,14 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             >
               <Play className="w-6 h-6 fill-current" />
             </span>
+            {channel.hasOnlineStream && (
+              <span
+                title="Verified online stream"
+                aria-label="Verified online stream"
+                data-testid="online-status-dot"
+                className="pointer-events-none absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 ring-2 ring-[#111111] group-hover:ring-[#1A1A1A] shadow-[0_0_8px_rgba(52,211,153,0.7)] transition-opacity group-hover:opacity-0"
+              />
+            )}
           </div>
 
           <div className="min-w-0 flex-1">

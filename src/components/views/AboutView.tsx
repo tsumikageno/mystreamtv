@@ -95,18 +95,17 @@ export const AboutView: React.FC<AboutViewProps> = ({
 }) => {
   return (
     <MotionConfig reducedMotion="user">
-      <div className="max-w-6xl space-y-10 pb-4">
-        {/* Mini Landing Hero Split */}
-        <motion.section
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, ease: EASE_OUT }}
-          className="relative overflow-clip rounded-3xl bg-[#111111] border border-[#262626] p-6 sm:p-8 lg:p-10"
-        >
-          <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl" aria-hidden="true">
-            <div className="absolute -top-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#06B6D4]/10 blur-3xl" />
-            <div className="absolute -bottom-32 -left-24 w-72 h-72 rounded-full bg-[#06B6D4]/5 blur-3xl" />
-          </div>
+      <div className="w-full space-y-10 pb-4">
+      {/* Mini Landing Hero */}
+      <motion.section className="relative overflow-hidden rounded-3xl bg-[#111111] border border-[#262626] p-8 sm:p-10 lg:p-12">
+        <div
+          className="pointer-events-none absolute -top-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#06B6D4]/10 blur-3xl"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute -bottom-32 -left-24 w-72 h-72 rounded-full bg-[#06B6D4]/5 blur-3xl"
+          aria-hidden="true"
+        />
 
           <div className="relative space-y-8">
             <div className="grid grid-cols-1 xl:grid-cols-[1.02fr_1fr] items-center gap-8 lg:gap-10">

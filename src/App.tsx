@@ -28,6 +28,7 @@ import {
   saveSidebarCollapsed,
   toggleFavoriteId,
 } from './lib/storage';
+import type { CurrentAppState } from './lib/backup';
 import { useDpadNavigation } from './hooks/useDpadNavigation';
 import { LoadingScreen } from './components/LoadingScreen';
 import { ErrorScreen } from './components/ErrorScreen';
@@ -197,6 +198,28 @@ export default function App() {
       return next;
     });
   }, []);
+
+  const handleApplyBackup = useCallback(
+    (nextState: CurrentAppState): { ok: boolean; error?: string } => {
+      const plResult = saveCustomPlaylists(nextState.customPlaylists);
+      if (!plResult.ok) {
+        return plResult;
+      }
+      saveSettings(nextState.settings);
+      saveFavorites(nextState.favorites);
+      saveRecent(nextState.recent);
+      saveSidebarCollapsed(nextState.sidebarCollapsed);
+
+      setCustomPlaylists(nextState.customPlaylists);
+      setSettings(nextState.settings);
+      setSelectedCountry(nextState.settings.defaultCountry);
+      setFavoriteIds(nextState.favorites);
+      setRecentIds(nextState.recent);
+      setSidebarCollapsed(nextState.sidebarCollapsed);
+      return { ok: true };
+    },
+    []
+  );
 
   const enabledCustomChannels = useMemo(() => {
     const out: PlayableChannel[] = [];
@@ -561,6 +584,9 @@ export default function App() {
               availability={catalog.availability}
               favoritesCount={favoriteChannels.length}
               recentCount={recentChannels.length}
+              favoriteIds={favoriteIds}
+              recentIds={recentIds}
+              sidebarCollapsed={sidebarCollapsed}
               focusProxyNonce={focusProxyNonce}
               focusPlaylistsNonce={focusPlaylistsNonce}
               customPlaylists={customPlaylists}
@@ -568,6 +594,7 @@ export default function App() {
               onUpdatePlaylist={handleUpdatePlaylist}
               onTogglePlaylist={handleTogglePlaylist}
               onDeletePlaylist={handleDeletePlaylist}
+              onApplyBackup={handleApplyBackup}
               onClearCacheAndReload={() => void fetchCatalog(true)}
               onClearRecent={handleClearRecent}
               onClearFavorites={handleClearFavorites}

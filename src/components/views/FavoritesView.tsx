@@ -1,6 +1,7 @@
-import React from 'react';
-import { ArrowRight, Star } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, Download, Star } from 'lucide-react';
 import type { PlayableChannel } from '../../types/iptv';
+import { exportChannelsAsM3u } from '../../lib/m3uExport';
 import { ChannelCard } from '../ChannelCard';
 
 interface FavoritesViewProps {
@@ -16,16 +17,53 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
   onToggleFavorite,
   onBrowseLive,
 }) => {
+  const [exportedCount, setExportedCount] = useState<number | null>(null);
+
+  const handleExportM3u = () => {
+    const result = exportChannelsAsM3u(channels, 'favorites');
+    if (result.ok) {
+      setExportedCount(result.exportedChannelCount);
+      window.setTimeout(() => setExportedCount(null), 2600);
+    }
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FFFFFF]">
-          Favorites
-        </h1>
-        <p className="mt-1 text-sm text-[#A1A1AA] tabular-nums">
-          {channels.length.toLocaleString()} saved{' '}
-          {channels.length === 1 ? 'channel' : 'channels'} stored on this device
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FFFFFF]">
+            Favorites
+          </h1>
+          <p className="mt-1 text-sm text-[#A1A1AA] tabular-nums">
+            {channels.length.toLocaleString()} saved{' '}
+            {channels.length === 1 ? 'channel' : 'channels'} stored on this device
+          </p>
+        </div>
+
+        {channels.length > 0 && (
+          <button
+            type="button"
+            onClick={handleExportM3u}
+            data-testid="btn-export-favorites-m3u"
+            data-tv-focusable="true"
+            title="Export your visible favorites as an .m3u playlist (raw stream URLs)"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
+          >
+            {exportedCount !== null ? (
+              <>
+                <Check className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+                <span className="tabular-nums">
+                  Exported {exportedCount.toLocaleString()}
+                </span>
+              </>
+            ) : (
+              <>
+                <Download className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
+                Export .m3u
+              </>
+            )}
+          </button>
+        )}
       </div>
 
       {channels.length === 0 ? (

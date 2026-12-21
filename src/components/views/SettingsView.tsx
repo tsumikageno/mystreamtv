@@ -9,6 +9,8 @@ import type {
 import { formatAvailabilityDate, formatLanguageCode } from '../../lib/iptvData';
 import { isValidProxyBaseUrl } from '../../lib/streamProxy';
 import { CustomPlaylistsSection } from '../CustomPlaylistsSection';
+import { BackupRestoreSection } from '../BackupRestoreSection';
+import type { CurrentAppState } from '../../lib/backup';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -20,6 +22,9 @@ interface SettingsViewProps {
   availability: CatalogAvailabilitySummary;
   favoritesCount: number;
   recentCount: number;
+  favoriteIds: string[];
+  recentIds: string[];
+  sidebarCollapsed: boolean;
   focusProxyNonce?: number;
   focusPlaylistsNonce?: number;
   customPlaylists: CustomPlaylist[];
@@ -27,6 +32,7 @@ interface SettingsViewProps {
   onUpdatePlaylist: (playlist: CustomPlaylist) => { ok: boolean; error?: string };
   onTogglePlaylist: (playlistId: string) => void;
   onDeletePlaylist: (playlistId: string) => void;
+  onApplyBackup: (nextState: CurrentAppState) => { ok: boolean; error?: string };
   onClearCacheAndReload: () => void;
   onClearRecent: () => void;
   onClearFavorites: () => void;
@@ -53,6 +59,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   availability,
   favoritesCount,
   recentCount,
+  favoriteIds,
+  recentIds,
+  sidebarCollapsed,
   focusProxyNonce = 0,
   focusPlaylistsNonce = 0,
   customPlaylists,
@@ -60,6 +69,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdatePlaylist,
   onTogglePlaylist,
   onDeletePlaylist,
+  onApplyBackup,
   onClearCacheAndReload,
   onClearRecent,
   onClearFavorites,
@@ -380,6 +390,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         onUpdatePlaylist={onUpdatePlaylist}
         onTogglePlaylist={onTogglePlaylist}
         onDeletePlaylist={onDeletePlaylist}
+        onFlashNotice={flashNotice}
+      />
+
+      {/* Backup & Restore */}
+      <BackupRestoreSection
+        settings={settings}
+        favorites={favoriteIds}
+        recent={recentIds}
+        sidebarCollapsed={sidebarCollapsed}
+        customPlaylists={customPlaylists}
+        onApplyBackup={onApplyBackup}
         onFlashNotice={flashNotice}
       />
 

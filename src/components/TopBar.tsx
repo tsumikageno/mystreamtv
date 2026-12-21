@@ -46,7 +46,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="shrink-0 z-30 bg-[#111111] border-b border-[#262626]">
-      <div className="h-[68px] px-4 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-5">
+      <div className="h-[68px] px-4 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
         {/* Mobile menu trigger + compact logo */}
         <div className="flex items-center gap-2.5 lg:hidden shrink-0">
           <button
@@ -66,8 +66,9 @@ export const TopBar: React.FC<TopBarProps> = ({
           {sectionLabel}
         </span>
 
-        {/* Search input */}
-        <div className="flex-1 max-w-2xl relative">
+        {/* Centered search and country controls */}
+        <div className="flex flex-1 min-w-0 items-center justify-center gap-3 lg:col-start-2 lg:w-full">
+          <div className="flex-1 min-w-0 max-w-2xl relative">
           <label htmlFor="channel-search" className="sr-only">
             Search channels by name
           </label>
@@ -94,10 +95,10 @@ export const TopBar: React.FC<TopBarProps> = ({
               <X className="w-4 h-4" aria-hidden={true} />
             </button>
           )}
-        </div>
+          </div>
 
-        {/* Multi-select country filter */}
-        <MultiSelectDropdown
+          {/* Multi-select country filter */}
+          <MultiSelectDropdown
           id="country-filter"
           label="Filter by countries"
           allLabel="All Countries"
@@ -109,8 +110,12 @@ export const TopBar: React.FC<TopBarProps> = ({
           leadingIcon={<Globe className="w-4 h-4" />}
           align="right"
           compact
-          triggerTestId="topbar-country-filter"
-        />
+            triggerTestId="topbar-country-filter"
+          />
+        </div>
+
+        {/* Balances the left heading so the controls stay centered in the header */}
+        <div className="hidden lg:block" aria-hidden="true" />
       </div>
     </header>
   );

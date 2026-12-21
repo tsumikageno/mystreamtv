@@ -12,6 +12,7 @@ A responsive, TV-friendly web-based IPTV player powered by the public [`iptv-org
 - **HLS Playback (`hls.js`)**: Plays `.m3u8` live streams smoothly across modern browsers with native HTML5 fallback for Safari.
 - **Floating Picture-in-Picture (PiP) Mini Player**: Exiting the full player keeps the current channel playing in a corner mini player while you browse for another channel. Supports returning seamlessly to full view without reloading the stream, plus native browser PiP pop-out when supported.
 - **Multi-Stream Switcher & Error Diagnostics**: Switch between available stream URLs when a channel has multiple feeds, with clear diagnostics for offline, geo-blocked, CORS, or mixed-content streams.
+- **Optional Cloudflare Worker Proxy**: Route HLS (`.m3u8`) requests through your own Worker to bypass CORS and mixed-content blocks (see [Cloudflare Worker Proxy Setup](docs/cloudflare-worker-proxy.md)).
 - **True Black & Matte Black UI**: High-contrast `#000000` / `#111111` layout with cyan accents (`#06B6D4` / `#22D3EE`), pinned header and sidebar, and a collapsible sidebar featuring an independently scrollable category list.
 - **10-Foot TV / D-Pad Navigation**: Crisp cyan focus rings with full spatial arrow-key navigation across cards, navigation, and categories.
 - **Local Persistence**: Favorites, Recently Watched history, sidebar state, and preferences (default country filter, auto-play) are saved in `localStorage`.

@@ -6,7 +6,6 @@ import {
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  Loader2,
   Maximize2,
   Minimize2,
   Pause,

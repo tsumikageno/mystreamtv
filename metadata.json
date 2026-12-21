@@ -1,0 +1,6 @@
+{
+  "name": "MyStreamTV",
+  "description": "A responsive, TV-friendly web-based IPTV player powered by the public iptv-org catalog with HLS playback, favorites, and D-pad navigation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

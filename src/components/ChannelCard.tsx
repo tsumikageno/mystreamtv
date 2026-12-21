@@ -1,0 +1,100 @@
+import React from 'react';
+import { Play, Star } from 'lucide-react';
+import type { PlayableChannel } from '../types/iptv';
+import { ChannelLogo } from './ChannelLogo';
+
+interface ChannelCardProps {
+  channel: PlayableChannel;
+  isFavorite: boolean;
+  onPlay: (channel: PlayableChannel) => void;
+  onToggleFavorite: (channelId: string) => void;
+  layout?: 'grid' | 'row';
+}
+
+export const ChannelCard: React.FC<ChannelCardProps> = ({
+  channel,
+  isFavorite,
+  onPlay,
+  onToggleFavorite,
+  layout = 'grid',
+}) => {
+  const primaryCategory = channel.categoryNames[0] || 'General';
+  const streamCountLabel =
+    channel.streams.length === 1 ? '1 stream' : `${channel.streams.length} streams`;
+
+  return (
+    <article
+      className={`group relative bg-[#111827] border border-[#1F2937] rounded-2xl transition-colors hover:bg-[#1E293B] hover:border-[#334155] ${
+        layout === 'row' ? 'w-[260px] sm:w-[276px] shrink-0' : 'w-full'
+      }`}
+    >
+      <button
+        type="button"
+        onClick={() => onPlay(channel)}
+        data-tv-focusable="true"
+        aria-label={`Play ${channel.name}`}
+        className="w-full text-left p-4 pr-10 rounded-2xl flex flex-col gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-[#22D3EE]"
+      >
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="relative shrink-0">
+            <ChannelLogo name={channel.name} logoUrl={channel.logoUrl} seed={channel.id} size="md" />
+            <span
+              className="absolute inset-0 rounded-xl bg-[#0B0F17]/65 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity flex items-center justify-center text-[#22D3EE]"
+              aria-hidden="true"
+            >
+              <Play className="w-6 h-6 fill-current" />
+            </span>
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h3 className="font-display text-[15px] font-semibold text-[#F8FAFC] leading-snug truncate">
+              {channel.name}
+            </h3>
+            <p className="mt-1 text-xs text-[#94A3B8] truncate">
+              {channel.countryFlag ? `${channel.countryFlag} ` : ''}
+              {channel.countryName}
+            </p>
+          </div>
+        </div>
+
+        {/* Unboxed metadata footer with subtle typographic separators */}
+        <div className="flex items-center gap-2 text-xs text-[#94A3B8] border-t border-[#1F2937] pt-3 min-w-0 pr-2">
+          <span className="truncate text-[#F8FAFC]/80">{primaryCategory}</span>
+          <span aria-hidden="true">·</span>
+          <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
+            {streamCountLabel}
+          </span>
+          {!channel.hasHttpsStream && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="text-amber-400 whitespace-nowrap shrink-0">HTTP</span>
+            </>
+          )}
+        </div>
+      </button>
+
+      {/* Independent Favorite star control */}
+      <button
+        type="button"
+        onClick={() => onToggleFavorite(channel.id)}
+        data-tv-focusable="true"
+        aria-label={
+          isFavorite
+            ? `Remove ${channel.name} from favorites`
+            : `Add ${channel.name} to favorites`
+        }
+        aria-pressed={isFavorite}
+        className={`absolute top-2.5 right-2.5 p-2 rounded-xl transition-colors cursor-pointer ${
+          isFavorite
+            ? 'text-[#22D3EE] bg-[#06B6D4]/12 hover:bg-[#06B6D4]/20'
+            : 'text-[#94A3B8] hover:text-[#F8FAFC] hover:bg-[#0B0F17]/50'
+        }`}
+      >
+        <Star
+          className={`w-4 h-4 ${isFavorite ? 'fill-current' : ''}`}
+          aria-hidden={true}
+        />
+      </button>
+    </article>
+  );
+};

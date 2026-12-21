@@ -1,0 +1,113 @@
+export interface RawChannel {
+  id: string;
+  name: string;
+  alt_names?: string[];
+  network?: string | null;
+  owners?: string[];
+  country: string;
+  categories?: string[];
+  is_nsfw?: boolean;
+  launched?: string | null;
+  closed?: string | null;
+  website?: string | null;
+}
+
+export interface RawStream {
+  channel: string | null;
+  feed?: string | null;
+  title?: string | null;
+  url: string;
+  quality?: string | null;
+  user_agent?: string | null;
+  referrer?: string | null;
+}
+
+export interface RawLogo {
+  channel: string;
+  feed?: string | null;
+  tags?: string[];
+  width?: number;
+  height?: number;
+  format?: string;
+  url: string;
+}
+
+export interface RawCategory {
+  id: string;
+  name: string;
+  description?: string;
+}
+
+export interface RawCountry {
+  name: string;
+  code: string;
+  languages?: string[];
+  flag?: string;
+}
+
+export interface RawBlocklistEntry {
+  channel: string;
+  reason?: string;
+  ref?: string;
+}
+
+export interface ChannelStream {
+  url: string;
+  title: string;
+  quality: string | null;
+  feed: string | null;
+  isHttps: boolean;
+  isHls: boolean;
+  referrer?: string | null;
+  userAgent?: string | null;
+}
+
+export interface PlayableChannel {
+  id: string;
+  name: string;
+  altNames: string[];
+  countryCode: string;
+  countryName: string;
+  countryFlag: string;
+  languages: string[];
+  categories: string[];
+  categoryNames: string[];
+  logoUrl: string | null;
+  streams: ChannelStream[];
+  hasHttpsStream: boolean;
+  website: string | null;
+  network: string | null;
+}
+
+export interface IptvCatalog {
+  channels: PlayableChannel[];
+  channelById: Map<string, PlayableChannel>;
+  categories: RawCategory[];
+  countries: RawCountry[];
+  languages: string[];
+  totalRawChannels: number;
+  blockedCount: number;
+  loadedAt: number;
+}
+
+export interface LoadProgress {
+  step: number;
+  totalSteps: number;
+  label: string;
+  percent: number;
+}
+
+export type NavSection = 'home' | 'live' | 'favorites' | 'settings';
+
+export interface UserSettings {
+  defaultCountry: string;
+  defaultLanguage: string;
+  autoPlay: boolean;
+}
+
+export interface PlaybackErrorInfo {
+  kind: 'mixed-content' | 'cors-or-network' | 'geo-or-offline' | 'media' | 'unsupported';
+  title: string;
+  message: string;
+  hint: string;
+}

@@ -1,0 +1,312 @@
+import React, { useState } from 'react';
+import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
+import type { RawCountry, UserSettings } from '../../types/iptv';
+import { formatLanguageCode } from '../../lib/iptvData';
+
+interface SettingsViewProps {
+  settings: UserSettings;
+  onUpdateSettings: (next: UserSettings) => void;
+  countries: RawCountry[];
+  languages: string[];
+  totalChannels: number;
+  blockedCount: number;
+  favoritesCount: number;
+  recentCount: number;
+  onClearCacheAndReload: () => void;
+  onClearRecent: () => void;
+  onClearFavorites: () => void;
+}
+
+const SHORTCUTS = [
+  { keys: '↑ ↓ ← →', description: 'Move focus across channels and controls (D-pad)' },
+  { keys: 'Enter', description: 'Open focused channel or activate button' },
+  { keys: '↑ / ↓ or PgUp / PgDn', description: 'Switch previous / next channel while playing' },
+  { keys: 'Space', description: 'Play or pause the active broadcast' },
+  { keys: 'M', description: 'Mute or unmute player audio' },
+  { keys: 'F', description: 'Toggle fullscreen playback' },
+  { keys: 'Escape', description: 'Close video player or return to previous view' },
+];
+
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  settings,
+  onUpdateSettings,
+  countries,
+  languages,
+  totalChannels,
+  blockedCount,
+  favoritesCount,
+  recentCount,
+  onClearCacheAndReload,
+  onClearRecent,
+  onClearFavorites,
+}) => {
+  const [confirmClearFavs, setConfirmClearFavs] = useState(false);
+  const [confirmClearRecent, setConfirmClearRecent] = useState(false);
+  const [savedNotice, setSavedNotice] = useState<string | null>(null);
+
+  const flashNotice = (msg: string) => {
+    setSavedNotice(msg);
+    window.setTimeout(() => setSavedNotice(null), 2400);
+  };
+
+  return (
+    <div className="max-w-4xl space-y-8">
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+            Settings
+          </h1>
+          <p className="mt-1 text-sm text-[#94A3B8]">
+            Manage default filters, playback preferences, local data, and remote shortcuts.
+          </p>
+        </div>
+        {savedNotice && (
+          <span
+            role="status"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE]"
+          >
+            <Check className="w-4 h-4" aria-hidden="true" />
+            {savedNotice}
+          </span>
+        )}
+      </div>
+
+      {/* Preferences */}
+      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl divide-y divide-[#1F2937]">
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <label
+              htmlFor="default-country"
+              className="block font-display text-base font-semibold text-[#F8FAFC]"
+            >
+              Default Country Filter
+            </label>
+            <p className="mt-0.5 text-sm text-[#94A3B8]">
+              Applied automatically to Live TV when you open MyStreamTV.
+            </p>
+          </div>
+          <select
+            id="default-country"
+            value={settings.defaultCountry}
+            onChange={(e) => {
+              onUpdateSettings({ ...settings, defaultCountry: e.target.value });
+              flashNotice('Default country saved');
+            }}
+            data-tv-focusable="true"
+            className="h-11 px-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm font-medium text-[#F8FAFC] w-full sm:w-[260px] cursor-pointer"
+          >
+            <option value="ALL">All Countries</option>
+            {countries.map((country) => (
+              <option key={country.code} value={country.code}>
+                {country.flag ? `${country.flag} ` : ''}
+                {country.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <label
+              htmlFor="default-language"
+              className="block font-display text-base font-semibold text-[#F8FAFC]"
+            >
+              Default Language Filter
+            </label>
+            <p className="mt-0.5 text-sm text-[#94A3B8]">
+              Filter channels based on country broadcast languages.
+            </p>
+          </div>
+          <select
+            id="default-language"
+            value={settings.defaultLanguage}
+            onChange={(e) => {
+              onUpdateSettings({ ...settings, defaultLanguage: e.target.value });
+              flashNotice('Default language saved');
+            }}
+            data-tv-focusable="true"
+            className="h-11 px-4 rounded-xl bg-[#0B0F17] border border-[#1F2937] text-sm font-medium text-[#F8FAFC] w-full sm:w-[260px] cursor-pointer"
+          >
+            <option value="all">All Languages</option>
+            {languages.map((code) => (
+              <option key={code} value={code}>
+                {formatLanguageCode(code)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+              Auto-Play Streams
+            </p>
+            <p className="mt-0.5 text-sm text-[#94A3B8]">
+              Start playback immediately when selecting a channel.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.autoPlay}
+            aria-label="Toggle auto-play streams"
+            data-tv-focusable="true"
+            onClick={() => {
+              onUpdateSettings({ ...settings, autoPlay: !settings.autoPlay });
+              flashNotice(!settings.autoPlay ? 'Auto-play enabled' : 'Auto-play disabled');
+            }}
+            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 ${
+              settings.autoPlay ? 'bg-[#06B6D4]' : 'bg-[#1E293B] border border-[#334155]'
+            }`}
+          >
+            <span
+              className={`block w-6 h-6 rounded-full bg-[#F8FAFC] shadow-sm transition-transform ${
+                settings.autoPlay ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+      </section>
+
+      {/* Catalog Cache & Device Data */}
+      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl divide-y divide-[#1F2937]">
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-[#F8FAFC]">
+              Channel Catalog Cache
+            </h2>
+            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+              {totalChannels.toLocaleString()} playable channels indexed ·{' '}
+              {blockedCount.toLocaleString()} blocklisted IDs excluded
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClearCacheAndReload}
+            data-tv-focusable="true"
+            className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap"
+          >
+            <RefreshCw className="w-4 h-4" aria-hidden="true" />
+            Clear Cache &amp; Reload
+          </button>
+        </div>
+
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+              Recently Watched History
+            </p>
+            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+              {recentCount} {recentCount === 1 ? 'channel' : 'channels'} stored locally
+            </p>
+          </div>
+          {confirmClearRecent ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClearRecent();
+                  setConfirmClearRecent(false);
+                  flashNotice('History cleared');
+                }}
+                data-tv-focusable="true"
+                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer"
+              >
+                Confirm Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClearRecent(false)}
+                data-tv-focusable="true"
+                className="px-4 py-2 rounded-xl bg-[#1E293B] text-[#F8FAFC] text-sm font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={recentCount === 0}
+              onClick={() => setConfirmClearRecent(true)}
+              data-tv-focusable="true"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E293B] border border-[#334155] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              Clear History
+            </button>
+          )}
+        </div>
+
+        <div className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-base font-semibold text-[#F8FAFC]">
+              Saved Favorites
+            </p>
+            <p className="mt-0.5 text-sm text-[#94A3B8] tabular-nums">
+              {favoritesCount} {favoritesCount === 1 ? 'channel' : 'channels'} stored locally
+            </p>
+          </div>
+          {confirmClearFavs ? (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  onClearFavorites();
+                  setConfirmClearFavs(false);
+                  flashNotice('Favorites cleared');
+                }}
+                data-tv-focusable="true"
+                className="px-4 py-2 rounded-xl bg-red-500 hover:bg-red-400 text-white text-sm font-semibold cursor-pointer"
+              >
+                Confirm Clear
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmClearFavs(false)}
+                data-tv-focusable="true"
+                className="px-4 py-2 rounded-xl bg-[#1E293B] text-[#F8FAFC] text-sm font-medium cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              disabled={favoritesCount === 0}
+              onClick={() => setConfirmClearFavs(true)}
+              data-tv-focusable="true"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E293B] border border-[#334155] hover:bg-red-500/15 hover:border-red-500/40 hover:text-red-300 text-[#F8FAFC] text-sm font-medium transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed whitespace-nowrap"
+            >
+              <Trash2 className="w-4 h-4" aria-hidden="true" />
+              Clear Favorites
+            </button>
+          )}
+        </div>
+      </section>
+
+      {/* Keyboard & TV Remote Shortcuts */}
+      <section className="bg-[#111827] border border-[#1F2937] rounded-2xl p-6 space-y-4">
+        <div className="flex items-center gap-2.5">
+          <Keyboard className="w-5 h-5 text-[#22D3EE]" aria-hidden="true" />
+          <h2 className="font-display text-lg font-semibold text-[#F8FAFC]">
+            Keyboard &amp; TV Remote Shortcuts
+          </h2>
+        </div>
+
+        <div className="divide-y divide-[#1F2937]">
+          {SHORTCUTS.map((row) => (
+            <div
+              key={row.keys}
+              className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+            >
+              <span className="text-sm text-[#94A3B8]">{row.description}</span>
+              <kbd className="font-mono text-xs font-medium text-[#22D3EE] bg-[#0B0F17] border border-[#1F2937] rounded-lg px-2.5 py-1.5 self-start sm:self-auto whitespace-nowrap">
+                {row.keys}
+              </kbd>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

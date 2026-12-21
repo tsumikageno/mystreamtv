@@ -1,0 +1,300 @@
+import React from 'react';
+import { ArrowRight, Play, Star } from 'lucide-react';
+import type { PlayableChannel, RawCategory } from '../../types/iptv';
+import { ChannelCard } from '../ChannelCard';
+import { ChannelLogo } from '../ChannelLogo';
+import { sortCategoriesForFilterBar } from '../../lib/iptvData';
+
+interface HomeViewProps {
+  featured: PlayableChannel | null;
+  recentChannels: PlayableChannel[];
+  favoriteChannels: PlayableChannel[];
+  recommendedChannels: PlayableChannel[];
+  favoriteSet: Set<string>;
+  categories: RawCategory[];
+  totalChannels: number;
+  totalCountries: number;
+  onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
+  onToggleFavorite: (channelId: string) => void;
+  onOpenLive: (categoryId?: string) => void;
+  onOpenFavorites: () => void;
+  hasActiveSearchOrFilter: boolean;
+  filteredPreview: PlayableChannel[];
+}
+
+export const HomeView: React.FC<HomeViewProps> = ({
+  featured,
+  recentChannels,
+  favoriteChannels,
+  recommendedChannels,
+  favoriteSet,
+  categories,
+  totalChannels,
+  totalCountries,
+  onPlay,
+  onToggleFavorite,
+  onOpenLive,
+  onOpenFavorites,
+  hasActiveSearchOrFilter,
+  filteredPreview,
+}) => {
+  const quickCategories = sortCategoriesForFilterBar(categories).slice(0, 8);
+
+  if (hasActiveSearchOrFilter) {
+    return (
+      <div className="space-y-6">
+        <div className="flex items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F8FAFC]">
+              Matching Channels
+            </h1>
+            <p className="mt-1 text-sm text-[#94A3B8] tabular-nums">
+              {filteredPreview.length.toLocaleString()}{' '}
+              {filteredPreview.length === 1 ? 'channel' : 'channels'} found
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenLive()}
+            data-tv-focusable="true"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+          >
+            View all in Live TV
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {filteredPreview.length === 0 ? (
+          <div className="bg-[#111827] border border-[#1F2937] rounded-2xl p-10 text-center">
+            <p className="font-display text-lg font-semibold text-[#F8FAFC] mb-1">
+              No channels match your filters
+            </p>
+            <p className="text-sm text-[#94A3B8]">
+              Try a different search term, country, or category.
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            {filteredPreview.slice(0, 24).map((channel) => (
+              <ChannelCard
+                key={channel.id}
+                channel={channel}
+                isFavorite={favoriteSet.has(channel.id)}
+                onPlay={(ch) => onPlay(ch, filteredPreview)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-10">
+      {/* Featured Hero Spotlight */}
+      {featured && (
+        <section
+          aria-label="Featured channel"
+          className="relative overflow-hidden rounded-3xl bg-[#111827] border border-[#1F2937] p-6 sm:p-8 lg:p-10"
+        >
+          {/* Subtle atmospheric slate/cyan backdrop */}
+          <div
+            className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#06B6D4]/10 blur-3xl"
+            aria-hidden="true"
+          />
+          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 min-w-0">
+              <ChannelLogo
+                name={featured.name}
+                logoUrl={featured.logoUrl}
+                seed={featured.id}
+                size="xl"
+              />
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-[#22D3EE] mb-1.5">
+                  {recentChannels[0]?.id === featured.id ? 'Continue Watching' : 'Featured Broadcast'}
+                </p>
+                <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#F8FAFC] tracking-tight leading-tight">
+                  {featured.name}
+                </h1>
+                <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#94A3B8]">
+                  <span>
+                    {featured.countryFlag ? `${featured.countryFlag} ` : ''}
+                    {featured.countryName}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>{featured.categoryNames.slice(0, 2).join(', ') || 'General'}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className="font-mono tabular-nums">
+                    {featured.streams.length}{' '}
+                    {featured.streams.length === 1 ? 'stream' : 'streams'}
+                  </span>
+                </div>
+                <p className="mt-4 text-sm text-[#94A3B8] tabular-nums">
+                  {totalChannels.toLocaleString()} live channels across{' '}
+                  {totalCountries.toLocaleString()} countries &amp; territories
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <button
+                type="button"
+                onClick={() => onPlay(featured, recommendedChannels)}
+                data-tv-focusable="true"
+                className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl bg-[#06B6D4] hover:bg-[#22D3EE] text-[#0B0F17] font-semibold text-base transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <Play className="w-5 h-5 fill-current" aria-hidden="true" />
+                Watch Live
+              </button>
+              <button
+                type="button"
+                onClick={() => onToggleFavorite(featured.id)}
+                data-tv-focusable="true"
+                aria-pressed={favoriteSet.has(featured.id)}
+                className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border text-base font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  favoriteSet.has(featured.id)
+                    ? 'bg-[#06B6D4]/12 border-[#06B6D4]/40 text-[#22D3EE]'
+                    : 'bg-[#0B0F17]/50 border-[#1F2937] text-[#F8FAFC] hover:bg-[#1E293B]'
+                }`}
+              >
+                <Star
+                  className={`w-4 h-4 ${favoriteSet.has(featured.id) ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+                {favoriteSet.has(featured.id) ? 'Saved' : 'Favorite'}
+              </button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Recently Watched row */}
+      {recentChannels.length > 0 && (
+        <section aria-labelledby="recent-heading" className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="recent-heading" className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">
+              Recently Watched
+            </h2>
+            <span className="text-sm text-[#94A3B8] tabular-nums">
+              {recentChannels.length} {recentChannels.length === 1 ? 'channel' : 'channels'}
+            </span>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+            {recentChannels.slice(0, 12).map((channel) => (
+              <ChannelCard
+                key={channel.id}
+                channel={channel}
+                layout="row"
+                isFavorite={favoriteSet.has(channel.id)}
+                onPlay={(ch) => onPlay(ch, recentChannels)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Favorites row */}
+      {favoriteChannels.length > 0 && (
+        <section aria-labelledby="fav-heading" className="space-y-4">
+          <div className="flex items-center justify-between gap-4">
+            <h2 id="fav-heading" className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">
+              Your Favorites
+            </h2>
+            <button
+              type="button"
+              onClick={onOpenFavorites}
+              data-tv-focusable="true"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            >
+              See all
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+          <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
+            {favoriteChannels.slice(0, 12).map((channel) => (
+              <ChannelCard
+                key={channel.id}
+                channel={channel}
+                layout="row"
+                isFavorite={true}
+                onPlay={(ch) => onPlay(ch, favoriteChannels)}
+                onToggleFavorite={onToggleFavorite}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Quick Browse by Category */}
+      <section aria-labelledby="categories-heading" className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="categories-heading" className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">
+            Browse by Category
+          </h2>
+          <button
+            type="button"
+            onClick={() => onOpenLive('all')}
+            data-tv-focusable="true"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+          >
+            All Channels
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+          {quickCategories.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={() => onOpenLive(cat.id.toLowerCase())}
+              data-tv-focusable="true"
+              className="group flex items-center justify-between gap-3 px-5 py-4 rounded-2xl bg-[#111827] border border-[#1F2937] hover:bg-[#1E293B] hover:border-[#06B6D4]/50 text-left transition-colors cursor-pointer"
+            >
+              <span className="font-display text-base font-semibold text-[#F8FAFC] truncate">
+                {cat.name}
+              </span>
+              <ArrowRight
+                className="w-4 h-4 text-[#94A3B8] group-hover:text-[#22D3EE] shrink-0 transition-transform group-hover:translate-x-0.5"
+                aria-hidden="true"
+              />
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* Recommended Live Channels grid */}
+      <section aria-labelledby="live-now-heading" className="space-y-4">
+        <div className="flex items-center justify-between gap-4">
+          <h2 id="live-now-heading" className="font-display text-xl sm:text-2xl font-bold text-[#F8FAFC]">
+            Explore Live TV
+          </h2>
+          <button
+            type="button"
+            onClick={() => onOpenLive('all')}
+            data-tv-focusable="true"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+          >
+            Full Guide
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {recommendedChannels.slice(0, 12).map((channel) => (
+            <ChannelCard
+              key={channel.id}
+              channel={channel}
+              isFavorite={favoriteSet.has(channel.id)}
+              onPlay={(ch) => onPlay(ch, recommendedChannels)}
+              onToggleFavorite={onToggleFavorite}
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+};

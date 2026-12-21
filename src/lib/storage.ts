@@ -1,0 +1,124 @@
+import type { UserSettings } from '../types/iptv';
+
+export const STORAGE_KEYS = {
+  favorites: 'mystreamtv:favorites',
+  recent: 'mystreamtv:recent',
+  settings: 'mystreamtv:settings',
+} as const;
+
+export const MAX_RECENT_CHANNELS = 24;
+
+export const DEFAULT_SETTINGS: UserSettings = {
+  defaultCountry: 'ALL',
+  defaultLanguage: 'all',
+  autoPlay: true,
+};
+
+export interface StorageAdapter {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+  removeItem(key: string): void;
+}
+
+function getDefaultStorage(): StorageAdapter | null {
+  try {
+    if (typeof window !== 'undefined' && window.localStorage) {
+      return window.localStorage;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
+function readJsonArray(key: string, adapter: StorageAdapter | null): string[] {
+  if (!adapter) return [];
+  try {
+    const raw = adapter.getItem(key);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is string => typeof item === 'string' && item.length > 0);
+  } catch {
+    return [];
+  }
+}
+
+export function loadFavorites(adapter: StorageAdapter | null = getDefaultStorage()): string[] {
+  return Array.from(new Set(readJsonArray(STORAGE_KEYS.favorites, adapter)));
+}
+
+export function saveFavorites(
+  ids: string[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  if (!adapter) return;
+  try {
+    adapter.setItem(STORAGE_KEYS.favorites, JSON.stringify(Array.from(new Set(ids))));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function toggleFavoriteId(ids: string[], channelId: string): string[] {
+  if (ids.includes(channelId)) {
+    return ids.filter((id) => id !== channelId);
+  }
+  return [channelId, ...ids];
+}
+
+export function loadRecent(adapter: StorageAdapter | null = getDefaultStorage()): string[] {
+  return readJsonArray(STORAGE_KEYS.recent, adapter).slice(0, MAX_RECENT_CHANNELS);
+}
+
+export function saveRecent(
+  ids: string[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  if (!adapter) return;
+  try {
+    adapter.setItem(STORAGE_KEYS.recent, JSON.stringify(ids.slice(0, MAX_RECENT_CHANNELS)));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function recordRecentId(ids: string[], channelId: string): string[] {
+  const next = [channelId, ...ids.filter((id) => id !== channelId)];
+  return next.slice(0, MAX_RECENT_CHANNELS);
+}
+
+export function loadSettings(adapter: StorageAdapter | null = getDefaultStorage()): UserSettings {
+  if (!adapter) return { ...DEFAULT_SETTINGS };
+  try {
+    const raw = adapter.getItem(STORAGE_KEYS.settings);
+    if (!raw) return { ...DEFAULT_SETTINGS };
+    const parsed = JSON.parse(raw) as Partial<UserSettings>;
+    return {
+      defaultCountry:
+        typeof parsed.defaultCountry === 'string' && parsed.defaultCountry
+          ? parsed.defaultCountry
+          : DEFAULT_SETTINGS.defaultCountry,
+      defaultLanguage:
+        typeof parsed.defaultLanguage === 'string' && parsed.defaultLanguage
+          ? parsed.defaultLanguage
+          : DEFAULT_SETTINGS.defaultLanguage,
+      autoPlay:
+        typeof parsed.autoPlay === 'boolean' ? parsed.autoPlay : DEFAULT_SETTINGS.autoPlay,
+    };
+  } catch {
+    return { ...DEFAULT_SETTINGS };
+  }
+}
+
+export function saveSettings(
+  settings: UserSettings,
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  if (!adapter) return;
+  try {
+    adapter.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+  } catch {
+    // Ignore storage quota errors
+  }
+}

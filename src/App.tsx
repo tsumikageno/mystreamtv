@@ -1,0 +1,401 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type {
+  IptvCatalog,
+  LoadProgress,
+  NavSection,
+  PlayableChannel,
+  UserSettings,
+} from './types/iptv';
+import {
+  clearCatalogMemoryCache,
+  filterChannels,
+  loadIptvCatalog,
+  pickFeaturedChannel,
+} from './lib/iptvData';
+import {
+  loadFavorites,
+  loadRecent,
+  loadSettings,
+  recordRecentId,
+  saveFavorites,
+  saveRecent,
+  saveSettings,
+  toggleFavoriteId,
+} from './lib/storage';
+import { useDpadNavigation } from './hooks/useDpadNavigation';
+import { LoadingScreen } from './components/LoadingScreen';
+import { ErrorScreen } from './components/ErrorScreen';
+import { Sidebar } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { HomeView } from './components/views/HomeView';
+import { LiveTvView } from './components/views/LiveTvView';
+import { FavoritesView } from './components/views/FavoritesView';
+import { SettingsView } from './components/views/SettingsView';
+import { VideoPlayerOverlay } from './components/VideoPlayerOverlay';
+
+const PAGE_SIZE = 48;
+
+export default function App() {
+  const [catalog, setCatalog] = useState<IptvCatalog | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [progress, setProgress] = useState<LoadProgress>({
+    step: 0,
+    totalSteps: 7,
+    label: 'Initializing MyStreamTV...',
+    percent: 4,
+  });
+
+  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites());
+  const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
+
+  const [activeSection, setActiveSection] = useState<NavSection>('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState<string>(() => settings.defaultCountry);
+  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+
+  // Active playback queue & channel
+  const [activeQueue, setActiveQueue] = useState<PlayableChannel[]>([]);
+  const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+
+  const fetchCatalog = useCallback(async (forceRefresh = false) => {
+    setLoadError(null);
+    setProgress({
+      step: 0,
+      totalSteps: 7,
+      label: forceRefresh ? 'Refreshing channel guide...' : 'Initializing MyStreamTV...',
+      percent: 6,
+    });
+    if (forceRefresh) {
+      clearCatalogMemoryCache();
+      setCatalog(null);
+    }
+    try {
+      const data = await loadIptvCatalog((p) => setProgress(p), forceRefresh);
+      setCatalog(data);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to connect to the public iptv-org API. Check your connection and try again.';
+      setLoadError(message);
+    }
+  }, []);
+
+  useEffect(() => {
+    void fetchCatalog(false);
+  }, [fetchCatalog]);
+
+  // Reset pagination whenever filters change
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, activeSection]);
+
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const handleToggleFavorite = useCallback((channelId: string) => {
+    setFavoriteIds((prev) => {
+      const next = toggleFavoriteId(prev, channelId);
+      saveFavorites(next);
+      return next;
+    });
+  }, []);
+
+  const handleUpdateSettings = useCallback((next: UserSettings) => {
+    setSettings((prev) => {
+      saveSettings(next);
+      if (prev.defaultCountry !== next.defaultCountry) {
+        setSelectedCountry(next.defaultCountry);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleClearRecent = useCallback(() => {
+    setRecentIds([]);
+    saveRecent([]);
+  }, []);
+
+  const handleClearFavorites = useCallback(() => {
+    setFavoriteIds([]);
+    saveFavorites([]);
+  }, []);
+
+  const handlePlayChannel = useCallback((channel: PlayableChannel, queue: PlayableChannel[]) => {
+    setActiveQueue(queue.length > 0 ? queue : [channel]);
+    setActiveChannelId(channel.id);
+    setRecentIds((prev) => {
+      const next = recordRecentId(prev, channel.id);
+      saveRecent(next);
+      return next;
+    });
+  }, []);
+
+  const activeChannel = useMemo(() => {
+    if (!activeChannelId || !catalog) return null;
+    return catalog.channelById.get(activeChannelId) || null;
+  }, [activeChannelId, catalog]);
+
+  const activeQueueIndex = useMemo(() => {
+    if (!activeChannelId) return -1;
+    return activeQueue.findIndex((ch) => ch.id === activeChannelId);
+  }, [activeChannelId, activeQueue]);
+
+  const handlePrevChannel = useCallback(() => {
+    if (activeQueue.length <= 1 || activeQueueIndex === -1) return;
+    const nextIdx = (activeQueueIndex - 1 + activeQueue.length) % activeQueue.length;
+    const nextChannel = activeQueue[nextIdx];
+    setActiveChannelId(nextChannel.id);
+    setRecentIds((prev) => {
+      const next = recordRecentId(prev, nextChannel.id);
+      saveRecent(next);
+      return next;
+    });
+  }, [activeQueue, activeQueueIndex]);
+
+  const handleNextChannel = useCallback(() => {
+    if (activeQueue.length <= 1 || activeQueueIndex === -1) return;
+    const nextIdx = (activeQueueIndex + 1) % activeQueue.length;
+    const nextChannel = activeQueue[nextIdx];
+    setActiveChannelId(nextChannel.id);
+    setRecentIds((prev) => {
+      const next = recordRecentId(prev, nextChannel.id);
+      saveRecent(next);
+      return next;
+    });
+  }, [activeQueue, activeQueueIndex]);
+
+  // Global D-pad spatial navigation when video player isn't capturing keys
+  useDpadNavigation({
+    enabled: Boolean(catalog) && !activeChannel,
+    onEscape: () => {
+      if (mobileMenuOpen) {
+        setMobileMenuOpen(false);
+      } else if (searchQuery) {
+        setSearchQuery('');
+      }
+    },
+  });
+
+  const filteredChannels = useMemo(() => {
+    if (!catalog) return [];
+    return filterChannels(catalog.channels, {
+      search: searchQuery,
+      country: selectedCountry,
+      category: selectedCategory,
+      language: settings.defaultLanguage,
+    });
+  }, [catalog, searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage]);
+
+  const favoriteChannels = useMemo(() => {
+    if (!catalog) return [];
+    return favoriteIds
+      .map((id) => catalog.channelById.get(id))
+      .filter((ch): ch is PlayableChannel => Boolean(ch));
+  }, [catalog, favoriteIds]);
+
+  const filteredFavorites = useMemo(() => {
+    if (!searchQuery.trim() && selectedCountry === 'ALL' && selectedCategory === 'all') {
+      return favoriteChannels;
+    }
+    return filterChannels(favoriteChannels, {
+      search: searchQuery,
+      country: selectedCountry,
+      category: selectedCategory,
+    });
+  }, [favoriteChannels, searchQuery, selectedCountry, selectedCategory]);
+
+  const recentChannels = useMemo(() => {
+    if (!catalog) return [];
+    return recentIds
+      .map((id) => catalog.channelById.get(id))
+      .filter((ch): ch is PlayableChannel => Boolean(ch));
+  }, [catalog, recentIds]);
+
+  const featuredChannel = useMemo(() => {
+    if (!catalog) return null;
+    return pickFeaturedChannel(catalog.channels, recentIds, favoriteIds);
+  }, [catalog, recentIds, favoriteIds]);
+
+  const recommendedChannels = useMemo(() => {
+    if (!catalog) return [];
+    return filterChannels(catalog.channels, {
+      country: settings.defaultCountry,
+      language: settings.defaultLanguage,
+    });
+  }, [catalog, settings.defaultCountry, settings.defaultLanguage]);
+
+  const activeFilterSummary = useMemo(() => {
+    const parts: string[] = [];
+    if (searchQuery.trim()) parts.push(`"${searchQuery.trim()}"`);
+    if (selectedCountry !== 'ALL' && catalog) {
+      const country = catalog.countries.find((c) => c.code === selectedCountry);
+      parts.push(country ? country.name : selectedCountry);
+    }
+    if (selectedCategory !== 'all' && catalog) {
+      const cat = catalog.categories.find((c) => c.id.toLowerCase() === selectedCategory);
+      parts.push(cat ? cat.name : selectedCategory);
+    }
+    if (settings.defaultLanguage !== 'all') {
+      parts.push(`Language: ${settings.defaultLanguage.toUpperCase()}`);
+    }
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, catalog]);
+
+  const handleResetFilters = useCallback(() => {
+    setSearchQuery('');
+    setSelectedCountry('ALL');
+    setSelectedCategory('all');
+    if (settings.defaultLanguage !== 'all' || settings.defaultCountry !== 'ALL') {
+      handleUpdateSettings({
+        ...settings,
+        defaultCountry: 'ALL',
+        defaultLanguage: 'all',
+      });
+    }
+  }, [settings, handleUpdateSettings]);
+
+  const handleOpenLive = useCallback((categoryId?: string) => {
+    if (categoryId) {
+      setSelectedCategory(categoryId);
+    }
+    setActiveSection('live');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const hasActiveSearchOrFilter =
+    Boolean(searchQuery.trim()) ||
+    selectedCountry !== settings.defaultCountry ||
+    selectedCategory !== 'all';
+
+  if (loadError) {
+    return <ErrorScreen message={loadError} onRetry={() => void fetchCatalog(true)} />;
+  }
+
+  if (!catalog) {
+    return <LoadingScreen progress={progress} />;
+  }
+
+  return (
+    <div className="min-h-screen w-full bg-[#0B0F17] text-[#F8FAFC] flex">
+      <Sidebar
+        activeSection={activeSection}
+        onSelectSection={(section) => {
+          setActiveSection(section);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
+        totalChannels={catalog.channels.length}
+        favoritesCount={favoriteChannels.length}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <TopBar
+          activeSection={activeSection}
+          searchQuery={searchQuery}
+          onSearchChange={(value) => {
+            setSearchQuery(value);
+            if (activeSection === 'settings' && value.trim()) {
+              setActiveSection('live');
+            }
+          }}
+          selectedCountry={selectedCountry}
+          onCountryChange={(code) => {
+            setSelectedCountry(code);
+            if (activeSection === 'settings') {
+              setActiveSection('live');
+            }
+          }}
+          selectedCategory={selectedCategory}
+          onCategoryChange={(catId) => {
+            setSelectedCategory(catId);
+            if (activeSection !== 'live' && activeSection !== 'favorites') {
+              setActiveSection('live');
+            }
+          }}
+          categories={catalog.categories}
+          countries={catalog.countries}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          showFilterBar={activeSection !== 'settings'}
+        />
+
+        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 max-w-[1600px] w-full mx-auto">
+          {activeSection === 'home' && (
+            <HomeView
+              featured={featuredChannel}
+              recentChannels={recentChannels}
+              favoriteChannels={favoriteChannels}
+              recommendedChannels={recommendedChannels}
+              favoriteSet={favoriteSet}
+              categories={catalog.categories}
+              totalChannels={catalog.channels.length}
+              totalCountries={catalog.countries.length}
+              onPlay={handlePlayChannel}
+              onToggleFavorite={handleToggleFavorite}
+              onOpenLive={handleOpenLive}
+              onOpenFavorites={() => setActiveSection('favorites')}
+              hasActiveSearchOrFilter={hasActiveSearchOrFilter}
+              filteredPreview={filteredChannels}
+            />
+          )}
+
+          {activeSection === 'live' && (
+            <LiveTvView
+              channels={filteredChannels}
+              visibleCount={visibleCount}
+              onLoadMore={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+              favoriteSet={favoriteSet}
+              onPlay={handlePlayChannel}
+              onToggleFavorite={handleToggleFavorite}
+              activeFilterSummary={activeFilterSummary}
+              onResetFilters={handleResetFilters}
+            />
+          )}
+
+          {activeSection === 'favorites' && (
+            <FavoritesView
+              channels={filteredFavorites}
+              onPlay={handlePlayChannel}
+              onToggleFavorite={handleToggleFavorite}
+              onBrowseLive={() => handleOpenLive('all')}
+            />
+          )}
+
+          {activeSection === 'settings' && (
+            <SettingsView
+              settings={settings}
+              onUpdateSettings={handleUpdateSettings}
+              countries={catalog.countries}
+              languages={catalog.languages}
+              totalChannels={catalog.channels.length}
+              blockedCount={catalog.blockedCount}
+              favoritesCount={favoriteChannels.length}
+              recentCount={recentChannels.length}
+              onClearCacheAndReload={() => void fetchCatalog(true)}
+              onClearRecent={handleClearRecent}
+              onClearFavorites={handleClearFavorites}
+            />
+          )}
+        </main>
+      </div>
+
+      {activeChannel && (
+        <VideoPlayerOverlay
+          channel={activeChannel}
+          autoPlay={settings.autoPlay}
+          isFavorite={favoriteSet.has(activeChannel.id)}
+          canSwitchPrev={activeQueue.length > 1}
+          canSwitchNext={activeQueue.length > 1}
+          onToggleFavorite={handleToggleFavorite}
+          onPrevChannel={handlePrevChannel}
+          onNextChannel={handleNextChannel}
+          onClose={() => setActiveChannelId(null)}
+        />
+      )}
+    </div>
+  );
+}

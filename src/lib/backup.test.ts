@@ -62,6 +62,7 @@ const sampleState: CurrentAppState = {
     defaultCountries: ['PH', 'US'],
     defaultLanguages: ['eng', 'tgl'],
     autoPlay: false,
+    autoAdvanceOnError: true,
     showAvailableOnly: true,
     proxyEnabled: true,
     proxyBaseUrl: 'https://proxy.example.workers.dev',
@@ -109,6 +110,7 @@ test('mergeSettingsBackup deduplicates favorites, recent, and URL playlists', ()
       defaultCountries: [],
       defaultLanguages: [],
       autoPlay: true,
+      autoAdvanceOnError: true,
       showAvailableOnly: true,
       proxyEnabled: false,
       proxyBaseUrl: '',
@@ -147,6 +149,7 @@ test('parseSettingsBackup migrates legacy single defaultCountry and defaultLangu
   if (!parsed.ok) return;
   assert.deepEqual(parsed.backup.settings.defaultCountries, ['PH']);
   assert.deepEqual(parsed.backup.settings.defaultLanguages, ['tgl']);
+  assert.equal(parsed.backup.settings.autoAdvanceOnError, true);
 });
 
 test('buildBackupFilename formats ISO date', () => {

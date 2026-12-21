@@ -25,7 +25,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
   return (
     <article
       data-online={channel.hasOnlineStream ? 'true' : undefined}
-      className={`group relative bg-[#111111] border border-[#262626] rounded-2xl transition-colors hover:bg-[#1A1A1A] hover:border-[#3A3A3A] ${
+      className={`group relative min-h-[148px] bg-[#111111] border border-[#262626] rounded-2xl transition-colors hover:bg-[#1A1A1A] hover:border-[#3A3A3A] ${
         layout === 'row' ? 'w-[260px] sm:w-[276px] shrink-0' : 'w-full'
       }`}
     >
@@ -34,7 +34,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         onClick={() => onPlay(channel)}
         data-tv-focusable="true"
         aria-label={`Play ${channel.name}${channel.hasOnlineStream ? ' (online)' : ''}`}
-        className="w-full text-left p-4 pr-10 rounded-2xl flex flex-col gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+        className="w-full h-full min-h-[148px] text-left p-4 pr-10 rounded-2xl flex flex-col justify-between gap-3.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
       >
         <div className="flex items-center gap-3 min-w-0">
           <div className="relative shrink-0">
@@ -56,7 +56,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
           </div>
 
           <div className="min-w-0 flex-1">
-            <h3 className="font-display text-[15px] font-semibold text-[#FFFFFF] leading-snug truncate">
+            <h3 className="font-display text-[15px] font-semibold text-[#FFFFFF] leading-snug line-clamp-2">
               {channel.name}
             </h3>
             <p className="mt-1 text-xs text-[#A1A1AA] truncate">
@@ -66,7 +66,6 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
           </div>
         </div>
 
-        {/* Unboxed metadata footer with subtle typographic separators */}
         <div className="flex items-center gap-2 text-xs text-[#A1A1AA] border-t border-[#262626] pt-3 min-w-0 pr-2">
           <span className="truncate text-[#FFFFFF]/80">{primaryCategory}</span>
           <span aria-hidden="true">·</span>
@@ -88,7 +87,6 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         </div>
       </button>
 
-      {/* Independent Favorite star control */}
       <button
         type="button"
         onClick={() => onToggleFavorite(channel.id)}

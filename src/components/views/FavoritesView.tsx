@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Download, Star } from 'lucide-react';
+import { AlertTriangle, ArrowRight, Check, Download, Star, Trash2 } from 'lucide-react';
 import type { PlayableChannel } from '../../types/iptv';
 import { exportChannelsAsM3u } from '../../lib/m3uExport';
 import { ChannelCard } from '../ChannelCard';
@@ -10,6 +10,8 @@ interface FavoritesViewProps {
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
   onBrowseLive: () => void;
+  unavailableCount: number;
+  onClearUnavailable: () => void;
 }
 
 export const FavoritesView: React.FC<FavoritesViewProps> = ({
@@ -18,6 +20,8 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
   onPlay,
   onToggleFavorite,
   onBrowseLive,
+  unavailableCount,
+  onClearUnavailable,
 }) => {
   const [exportedCount, setExportedCount] = useState<number | null>(null);
 
@@ -67,6 +71,26 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
           </button>
         )}
       </div>
+
+      {unavailableCount > 0 && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3">
+          <div className="flex items-start gap-2.5 text-sm text-[#D4D4D8]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+            <p>
+              {unavailableCount} saved {unavailableCount === 1 ? 'channel is' : 'channels are'} no longer available in the catalog or their source playlist was deleted.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClearUnavailable}
+            data-tv-focusable="true"
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-amber-400/30 px-3 py-2 text-xs font-semibold text-amber-300 transition-colors hover:bg-amber-400/10 focus-visible:ring-2 focus-visible:ring-amber-400"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            Remove unavailable
+          </button>
+        </div>
+      )}
 
       {channels.length === 0 ? (
         <div className="bg-[#111111] border border-[#262626] rounded-2xl p-12 text-center flex flex-col items-center">

@@ -32,7 +32,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           : 'Settings';
 
   return (
-    <header className="sticky top-0 z-30 bg-[#111111] border-b border-[#262626]">
+    <header className="shrink-0 z-30 bg-[#111111] border-b border-[#262626]">
       <div className="h-[68px] px-4 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-5">
         {/* Mobile menu trigger + compact logo */}
         <div className="flex items-center gap-2.5 lg:hidden shrink-0">

@@ -367,9 +367,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {/* Desktop sticky collapsible rail */}
+      {/* Desktop pinned collapsible rail */}
       <aside
-        className={`hidden lg:block shrink-0 sticky top-0 h-screen z-20 transition-[width] duration-200 ease-out ${
+        className={`hidden lg:block shrink-0 h-full z-20 transition-[width] duration-200 ease-out ${
           isCollapsed ? 'w-[72px]' : 'w-64'
         }`}
       >

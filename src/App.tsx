@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   IptvCatalog,
   LoadProgress,
@@ -38,6 +38,7 @@ import { VideoPlayerOverlay } from './components/VideoPlayerOverlay';
 const PAGE_SIZE = 48;
 
 export default function App() {
+  const mainScrollRef = useRef<HTMLElement>(null);
   const [catalog, setCatalog] = useState<IptvCatalog | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [progress, setProgress] = useState<LoadProgress>({
@@ -271,13 +272,20 @@ export default function App() {
     }
   }, [settings, handleUpdateSettings]);
 
-  const handleOpenLive = useCallback((categoryId?: string) => {
-    if (categoryId) {
-      setSelectedCategory(categoryId);
-    }
-    setActiveSection('live');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const scrollMainToTop = useCallback(() => {
+    mainScrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
+
+  const handleOpenLive = useCallback(
+    (categoryId?: string) => {
+      if (categoryId) {
+        setSelectedCategory(categoryId);
+      }
+      setActiveSection('live');
+      scrollMainToTop();
+    },
+    [scrollMainToTop]
+  );
 
   const handleSelectCategory = useCallback(
     (categoryId: string) => {
@@ -285,9 +293,9 @@ export default function App() {
       if (activeSection !== 'live' && activeSection !== 'favorites') {
         setActiveSection('live');
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollMainToTop();
     },
-    [activeSection]
+    [activeSection, scrollMainToTop]
   );
 
   const hasActiveSearchOrFilter =
@@ -304,12 +312,12 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-[#000000] text-[#FFFFFF] flex">
+    <div className="h-dvh w-full overflow-hidden bg-[#000000] text-[#FFFFFF] flex">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(section) => {
           setActiveSection(section);
-          window.scrollTo({ top: 0, behavior: 'smooth' });
+          scrollMainToTop();
         }}
         totalChannels={catalog.channels.length}
         favoritesCount={favoriteChannels.length}
@@ -322,7 +330,7 @@ export default function App() {
         onCloseMobile={() => setMobileMenuOpen(false)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
         <TopBar
           activeSection={activeSection}
           searchQuery={searchQuery}
@@ -343,7 +351,10 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full">
+        <main
+          ref={mainScrollRef}
+          className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full"
+        >
           {activeSection === 'home' && (
             <HomeView
               featured={featuredChannel}

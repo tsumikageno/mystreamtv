@@ -5,16 +5,19 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
+  ExternalLink,
   Loader2,
   Maximize2,
   Minimize2,
   Pause,
+  PictureInPicture2,
   Play,
   RefreshCw,
   SkipForward,
   Star,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import type { PlayableChannel, PlaybackErrorInfo } from '../types/iptv';
 import { classifyPlaybackError } from '../lib/iptvData';
@@ -22,6 +25,7 @@ import { ChannelLogo } from './ChannelLogo';
 
 interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
+  mode: 'full' | 'mini';
   autoPlay: boolean;
   isFavorite: boolean;
   canSwitchPrev: boolean;
@@ -29,11 +33,14 @@ interface VideoPlayerOverlayProps {
   onToggleFavorite: (channelId: string) => void;
   onPrevChannel: () => void;
   onNextChannel: () => void;
+  onMinimize: () => void;
+  onExpand: () => void;
   onClose: () => void;
 }
 
 export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   channel,
+  mode,
   autoPlay,
   isFavorite,
   canSwitchPrev,
@@ -41,6 +48,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   onToggleFavorite,
   onPrevChannel,
   onNextChannel,
+  onMinimize,
+  onExpand,
   onClose,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,9 +64,16 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   const [isMuted, setIsMuted] = useState(false);
   const [volume, setVolume] = useState(0.85);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isNativePip, setIsNativePip] = useState(false);
   const [controlsVisible, setControlsVisible] = useState(true);
   const [errorInfo, setErrorInfo] = useState<PlaybackErrorInfo | null>(null);
   const [resolvedQuality, setResolvedQuality] = useState<string | null>(null);
+
+  const isMini = mode === 'mini';
+  const canUseNativePip =
+    typeof document !== 'undefined' &&
+    'pictureInPictureEnabled' in document &&
+    Boolean(document.pictureInPictureEnabled);
 
   const activeStream = channel.streams[streamIndex] || channel.streams[0];
 
@@ -290,18 +306,71 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     setStreamIndex((prev) => (prev + 1) % channel.streams.length);
   }, [channel.streams.length]);
 
-  // Keyboard shortcuts while player is active
+  const handleExitFullView = useCallback(() => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+      return;
+    }
+    if (errorInfo) {
+      onClose();
+    } else {
+      onMinimize();
+    }
+  }, [errorInfo, onClose, onMinimize]);
+
+  const handleEnterNativePip = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || !canUseNativePip) return;
+    try {
+      if (document.pictureInPictureElement) {
+        await document.exitPictureInPicture();
+      } else {
+        await video.requestPictureInPicture();
+      }
+    } catch {
+      // Browser or iframe may block native OS PiP; stay in floating mini player
+    }
+  }, [canUseNativePip]);
+
+  // Track native browser Picture-in-Picture state
   useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    const onEnter = () => setIsNativePip(true);
+    const onLeave = () => setIsNativePip(false);
+    video.addEventListener('enterpictureinpicture', onEnter);
+    video.addEventListener('leavepictureinpicture', onLeave);
+    return () => {
+      video.removeEventListener('enterpictureinpicture', onEnter);
+      video.removeEventListener('leavepictureinpicture', onLeave);
+    };
+  }, []);
+
+  // Clean up native PiP if player unmounts
+  useEffect(() => {
+    return () => {
+      if (typeof document !== 'undefined' && document.pictureInPictureElement) {
+        document.exitPictureInPicture().catch(() => {});
+      }
+    };
+  }, []);
+
+  // Keyboard shortcuts while full player is active (disabled in mini PiP so D-pad browsing works)
+  useEffect(() => {
+    if (isMini) return;
+
     const handleKeyDown = (event: KeyboardEvent) => {
       const activeTag = (document.activeElement as HTMLElement | null)?.tagName?.toLowerCase();
 
       if (event.key === 'Escape') {
         event.preventDefault();
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        } else {
-          onClose();
-        }
+        handleExitFullView();
+        return;
+      }
+
+      if ((event.key === 'p' || event.key === 'P') && activeTag !== 'input') {
+        event.preventDefault();
+        onMinimize();
         return;
       }
 
@@ -347,7 +416,9 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   }, [
     canSwitchNext,
     canSwitchPrev,
-    onClose,
+    handleExitFullView,
+    isMini,
+    onMinimize,
     onNextChannel,
     onPrevChannel,
     scheduleHideControls,
@@ -362,20 +433,28 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   return (
     <div
       ref={containerRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Playing ${channel.name}`}
-      data-testid="video-player-overlay"
-      onMouseMove={scheduleHideControls}
-      onTouchStart={scheduleHideControls}
-      className="fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none"
+      role={isMini ? 'region' : 'dialog'}
+      aria-modal={isMini ? undefined : true}
+      aria-label={
+        isMini
+          ? `Picture-in-Picture player: ${channel.name}`
+          : `Playing ${channel.name}`
+      }
+      data-testid={isMini ? 'pip-mini-player' : 'video-player-overlay'}
+      onMouseMove={isMini ? undefined : scheduleHideControls}
+      onTouchStart={isMini ? undefined : scheduleHideControls}
+      className={
+        isMini
+          ? 'fixed bottom-4 right-4 z-40 w-[290px] sm:w-[344px] aspect-video rounded-2xl bg-[#111111] border border-[#262626] shadow-2xl overflow-hidden select-none group'
+          : 'fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none'
+      }
     >
-      {/* Video Element */}
+      {/* Persistent Video Element (never remounts when toggling full <-> mini PiP) */}
       <video
         ref={videoRef}
         playsInline
         controls={false}
-        onClick={togglePlayPause}
+        onClick={isMini ? onExpand : togglePlayPause}
         onPlay={() => {
           setIsPlaying(true);
           setIsBuffering(false);
@@ -390,6 +469,139 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         onCanPlay={() => setIsBuffering(false)}
         className="absolute inset-0 w-full h-full object-contain bg-black cursor-pointer"
       />
+
+      {/* MINI PICTURE-IN-PICTURE OVERLAY */}
+      {isMini && (
+        <>
+          {isBuffering && !errorInfo && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/45">
+              <Loader2 className="w-7 h-7 text-[#22D3EE] animate-spin" aria-hidden="true" />
+            </div>
+          )}
+
+          {errorInfo && (
+            <div className="absolute inset-0 z-20 bg-[#111111]/95 flex flex-col items-center justify-center p-3 text-center">
+              <AlertTriangle className="w-5 h-5 text-amber-400 mb-1" aria-hidden="true" />
+              <p className="text-xs font-semibold text-[#FFFFFF] line-clamp-1 mb-2">
+                {errorInfo.title}
+              </p>
+              <div className="flex items-center gap-2">
+                {hasMultipleStreams && (
+                  <button
+                    type="button"
+                    onClick={tryNextStream}
+                    className="px-2.5 py-1 rounded-lg bg-[#06B6D4] text-[#000000] text-[11px] font-semibold cursor-pointer"
+                  >
+                    Next Stream
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onExpand}
+                  className="px-2.5 py-1 rounded-lg bg-[#1A1A1A] border border-[#262626] text-[#FFFFFF] text-[11px] font-medium cursor-pointer"
+                >
+                  Open
+                </button>
+              </div>
+            </div>
+          )}
+
+          {/* Top bar of Mini Player */}
+          <div className="relative z-30 flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-b from-black/90 via-black/60 to-transparent">
+            <button
+              type="button"
+              onClick={onExpand}
+              className="flex items-center gap-2 min-w-0 text-left cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-cyan-400"
+              aria-label={`Return to full player for ${channel.name}`}
+              title="Expand to full player"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#22D3EE] shrink-0" aria-hidden="true" />
+              <span className="text-xs font-semibold text-[#FFFFFF] truncate">
+                {channel.name}
+              </span>
+            </button>
+
+            <div className="flex items-center gap-1 shrink-0">
+              {canUseNativePip && (
+                <button
+                  type="button"
+                  onClick={() => void handleEnterNativePip()}
+                  className={`p-1.5 rounded-lg transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                    isNativePip
+                      ? 'bg-[#06B6D4]/25 text-[#22D3EE]'
+                      : 'bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A]'
+                  }`}
+                  aria-label="Pop out browser Picture-in-Picture window"
+                  title="Pop out browser PiP"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onExpand}
+                className="p-1.5 rounded-lg bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                aria-label="Expand player"
+                title="Expand player"
+              >
+                <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-1.5 rounded-lg bg-black/60 text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-red-500/80 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                aria-label="Close Picture-in-Picture player"
+                title="Close player"
+              >
+                <X className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+
+          {/* Bottom bar of Mini Player */}
+          <div className="absolute inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 px-2.5 py-2 bg-gradient-to-t from-black/90 via-black/55 to-transparent">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={togglePlayPause}
+                disabled={Boolean(errorInfo)}
+                className="p-1.5 rounded-lg bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] transition-colors cursor-pointer disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-cyan-400"
+                aria-label={isPlaying ? 'Pause mini player' : 'Play mini player'}
+              >
+                {isPlaying ? (
+                  <Pause className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                ) : (
+                  <Play className="w-3.5 h-3.5 fill-current" aria-hidden="true" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={toggleMute}
+                className="p-1.5 rounded-lg bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                aria-label={isMuted || volume === 0 ? 'Unmute mini player' : 'Mute mini player'}
+              >
+                {isMuted || volume === 0 ? (
+                  <VolumeX className="w-3.5 h-3.5 text-[#A1A1AA]" aria-hidden="true" />
+                ) : (
+                  <Volume2 className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={onExpand}
+              className="px-2.5 py-1 rounded-lg bg-black/65 border border-[#262626] hover:border-[#06B6D4]/60 text-[11px] font-medium text-[#22D3EE] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+            >
+              Back to Player
+            </button>
+          </div>
+        </>
+      )}
+
+      {/* FULL PLAYER OVERLAYS */}
+      {!isMini && (
+        <>
 
       {/* Buffering Indicator */}
       {isBuffering && !errorInfo && (
@@ -478,9 +690,10 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
           <div className="flex items-center gap-3 sm:gap-4 min-w-0">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleExitFullView}
               className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer shrink-0"
-              aria-label="Back to channels"
+              aria-label={errorInfo ? 'Back to channels' : 'Back to guide in Picture-in-Picture'}
+              title={errorInfo ? 'Back to guide' : 'Back to guide (keeps playing in PiP)'}
             >
               <ArrowLeft className="w-5 h-5" aria-hidden="true" />
             </button>
@@ -554,6 +767,16 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">{isFavorite ? 'Favorited' : 'Favorite'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="h-10 w-10 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-[#1A1A1A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              aria-label="Close player"
+              title="Stop and close player"
+            >
+              <X className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -636,8 +859,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             </div>
           </div>
 
-          {/* Right: Live indicator, shortcut hint, Fullscreen */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          {/* Right: Live indicator, shortcut hint, PiP, Fullscreen */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
             {isPlaying && !errorInfo && (
               <span className="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider text-[#FFFFFF] uppercase">
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE]" aria-hidden="true" />
@@ -645,9 +868,19 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               </span>
             )}
 
-            <span className="hidden lg:inline text-xs text-[#A1A1AA]">
-              ↑/↓ Channels · Space Play · M Mute · F Fullscreen · Esc Back
+            <span className="hidden xl:inline text-xs text-[#A1A1AA]">
+              ↑/↓ Channels · Space Play · M Mute · P PiP · F Fullscreen · Esc Minimize
             </span>
+
+            <button
+              type="button"
+              onClick={onMinimize}
+              className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] hover:text-[#22D3EE] transition-colors cursor-pointer"
+              aria-label="Picture-in-Picture"
+              title="Minimize to Picture-in-Picture (P)"
+            >
+              <PictureInPicture2 className="w-5 h-5" aria-hidden="true" />
+            </button>
 
             <button
               type="button"
@@ -664,6 +897,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

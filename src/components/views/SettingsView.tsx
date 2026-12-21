@@ -23,8 +23,9 @@ const SHORTCUTS = [
   { keys: '↑ / ↓ or PgUp / PgDn', description: 'Switch previous / next channel while playing' },
   { keys: 'Space', description: 'Play or pause the active broadcast' },
   { keys: 'M', description: 'Mute or unmute player audio' },
+  { keys: 'P', description: 'Minimize player to floating Picture-in-Picture' },
   { keys: 'F', description: 'Toggle fullscreen playback' },
-  { keys: 'Escape', description: 'Close video player or return to previous view' },
+  { keys: 'Escape', description: 'Minimize player to PiP or close active overlay' },
 ];
 
 export const SettingsView: React.FC<SettingsViewProps> = ({

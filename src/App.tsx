@@ -63,9 +63,10 @@ export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  // Active playback queue & channel
+  // Active playback queue, channel & full/mini Picture-in-Picture mode
   const [activeQueue, setActiveQueue] = useState<PlayableChannel[]>([]);
   const [activeChannelId, setActiveChannelId] = useState<string | null>(null);
+  const [playerMode, setPlayerMode] = useState<'full' | 'mini'>('full');
 
   const fetchCatalog = useCallback(async (forceRefresh = false) => {
     setLoadError(null);
@@ -141,6 +142,7 @@ export default function App() {
   const handlePlayChannel = useCallback((channel: PlayableChannel, queue: PlayableChannel[]) => {
     setActiveQueue(queue.length > 0 ? queue : [channel]);
     setActiveChannelId(channel.id);
+    setPlayerMode('full');
     setRecentIds((prev) => {
       const next = recordRecentId(prev, channel.id);
       saveRecent(next);
@@ -182,9 +184,9 @@ export default function App() {
     });
   }, [activeQueue, activeQueueIndex]);
 
-  // Global D-pad spatial navigation when video player isn't capturing keys
+  // Global D-pad spatial navigation when full player isn't capturing keys
   useDpadNavigation({
-    enabled: Boolean(catalog) && !activeChannel,
+    enabled: Boolean(catalog) && (!activeChannel || playerMode === 'mini'),
     onEscape: () => {
       if (mobileMenuOpen) {
         setMobileMenuOpen(false);
@@ -353,7 +355,9 @@ export default function App() {
 
         <main
           ref={mainScrollRef}
-          className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 w-full"
+          className={`flex-1 min-h-0 overflow-y-auto px-4 sm:px-6 lg:px-8 pt-6 lg:pt-8 w-full ${
+            activeChannel && playerMode === 'mini' ? 'pb-52 sm:pb-44' : 'pb-8'
+          }`}
         >
           {activeSection === 'home' && (
             <HomeView
@@ -417,6 +421,7 @@ export default function App() {
       {activeChannel && (
         <VideoPlayerOverlay
           channel={activeChannel}
+          mode={playerMode}
           autoPlay={settings.autoPlay}
           isFavorite={favoriteSet.has(activeChannel.id)}
           canSwitchPrev={activeQueue.length > 1}
@@ -424,7 +429,12 @@ export default function App() {
           onToggleFavorite={handleToggleFavorite}
           onPrevChannel={handlePrevChannel}
           onNextChannel={handleNextChannel}
-          onClose={() => setActiveChannelId(null)}
+          onMinimize={() => setPlayerMode('mini')}
+          onExpand={() => setPlayerMode('full')}
+          onClose={() => {
+            setActiveChannelId(null);
+            setPlayerMode('full');
+          }}
         />
       )}
     </div>

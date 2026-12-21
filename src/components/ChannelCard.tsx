@@ -103,7 +103,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
 
       <button
         type="button"
-        onClick={() => onToggleFavorite(channel.id)
+        onClick={() => onToggleFavorite(channel.id)}
         data-tv-focusable="true"
         aria-label={
           isFavorite

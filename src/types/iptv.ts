@@ -92,6 +92,7 @@ export interface PlayableChannel {
   hasOnlineStream?: boolean;
   onlineStreamCount?: number;
   isCustom?: boolean;
+  sourceDisabled?: boolean;
   playlistId?: string;
   playlistName?: string;
   website: string | null;

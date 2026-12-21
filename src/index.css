@@ -137,3 +137,34 @@ input[type="range"].volume-slider::-moz-range-thumb {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Lightweight branded loading motion */
+@keyframes stream-loading-sweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(280%); }
+}
+
+.stream-loading-sweep {
+  animation: stream-loading-sweep 1.6s ease-in-out infinite;
+}
+
+.stream-skeleton {
+  position: relative;
+  overflow: hidden;
+}
+
+.stream-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.055), transparent);
+  animation: stream-loading-sweep 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-loading-sweep,
+  .stream-skeleton::after {
+    animation: none;
+  }
+}

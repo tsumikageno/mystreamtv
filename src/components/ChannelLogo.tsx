@@ -30,34 +30,30 @@ export const ChannelLogo: React.FC<ChannelLogoProps> = ({
 
   return (
     <div
-      className={`relative shrink-0 overflow-hidden flex items-center justify-center font-display font-bold tracking-tight select-none ${SIZE_CLASSES[size]} ${className}`}
-      style={
-        showImage
-          ? {
-              background:
-                'radial-gradient(circle at 50% 40%, #3A3A3A 0%, #242424 72%, #1A1A1A 100%)',
-              boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
-            }
-          : {
-              background: `linear-gradient(135deg, #242424 0%, #171717 100%)`,
-              color: `hsl(${hue}, 82%, 74%)`,
-              boxShadow: `inset 0 0 0 1px rgba(255, 255, 255, 0.08)`,
-            }
-      }
+      className={`relative aspect-square shrink-0 overflow-hidden flex items-center justify-center font-display font-bold tracking-tight select-none ${SIZE_CLASSES[size]} ${className}`}
+      style={{
+        background: showImage
+          ? 'radial-gradient(circle at 50% 40%, #3A3A3A 0%, #242424 72%, #1A1A1A 100%)'
+          : 'linear-gradient(135deg, #242424 0%, #171717 100%)',
+        color: `hsl(${hue}, 82%, 74%)`,
+        boxShadow: 'inset 0 0 0 1px rgba(255, 255, 255, 0.08)',
+      }}
       aria-hidden="true"
     >
       {showImage ? (
         <img
           src={logoUrl!}
           alt=""
+          width={96}
+          height={96}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailedUrl(logoUrl)}
-          className="w-full h-full object-contain p-1.5"
+          className="block w-full h-full object-contain p-1.5"
         />
       ) : (
-        <span>{initials}</span>
+        <span className="px-1 text-center leading-none">{initials}</span>
       )}
     </div>
   );

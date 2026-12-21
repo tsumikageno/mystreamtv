@@ -135,6 +135,7 @@ export interface UserSettings {
   defaultCountries: string[];
   defaultLanguages: string[];
   autoPlay: boolean;
+  autoAdvanceOnError: boolean;
   showAvailableOnly: boolean;
   proxyEnabled: boolean;
   proxyBaseUrl: string;

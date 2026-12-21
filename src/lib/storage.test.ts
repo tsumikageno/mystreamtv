@@ -64,6 +64,7 @@ test('recent channels deduplicate, move to front, and cap at max', () => {
 test('settings load defaults and persist updates', () => {
   const store = createMemoryStorage();
   assert.deepEqual(loadSettings(store), DEFAULT_SETTINGS);
+  assert.equal(DEFAULT_SETTINGS.autoAdvanceOnError, true);
   assert.equal(DEFAULT_SETTINGS.showAvailableOnly, true);
   assert.equal(DEFAULT_SETTINGS.proxyEnabled, false);
   assert.equal(DEFAULT_SETTINGS.proxyBaseUrl, '');
@@ -72,6 +73,7 @@ test('settings load defaults and persist updates', () => {
     defaultCountries: ['PH', 'US'],
     defaultLanguages: ['eng', 'tgl'],
     autoPlay: false,
+    autoAdvanceOnError: false,
     showAvailableOnly: false,
     proxyEnabled: true,
     proxyBaseUrl: 'https://my-proxy.workers.dev',
@@ -88,6 +90,7 @@ test('settings load defaults and persist updates', () => {
     defaultCountries: ['JP'],
     defaultLanguages: ['jpn'],
     autoPlay: true,
+    autoAdvanceOnError: true,
     showAvailableOnly: true,
     proxyEnabled: false,
     proxyBaseUrl: '',

@@ -639,6 +639,7 @@ export default function App() {
           channel={activeChannel}
           mode={playerMode}
           autoPlay={settings.autoPlay}
+          autoAdvanceOnError={settings.autoAdvanceOnError}
           proxyEnabled={settings.proxyEnabled}
           proxyBaseUrl={settings.proxyBaseUrl}
           isFavorite={favoriteSet.has(activeChannel.id)}

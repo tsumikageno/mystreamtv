@@ -14,6 +14,7 @@ export const DEFAULT_SETTINGS: UserSettings = {
   defaultCountries: [],
   defaultLanguages: [],
   autoPlay: true,
+  autoAdvanceOnError: true,
   showAvailableOnly: true,
   proxyEnabled: false,
   proxyBaseUrl: '',
@@ -155,6 +156,10 @@ export function loadSettings(adapter: StorageAdapter | null = getDefaultStorage(
       defaultLanguages: normalizeLanguageCodes(parsed.defaultLanguages, parsed.defaultLanguage),
       autoPlay:
         typeof parsed.autoPlay === 'boolean' ? parsed.autoPlay : DEFAULT_SETTINGS.autoPlay,
+      autoAdvanceOnError:
+        typeof parsed.autoAdvanceOnError === 'boolean'
+          ? parsed.autoAdvanceOnError
+          : DEFAULT_SETTINGS.autoAdvanceOnError,
       showAvailableOnly:
         typeof parsed.showAvailableOnly === 'boolean'
           ? parsed.showAvailableOnly

@@ -56,6 +56,10 @@ function sanitizeSettings(raw: unknown): UserSettings {
     defaultCountries: normalizeCountryCodes(obj.defaultCountries, obj.defaultCountry),
     defaultLanguages: normalizeLanguageCodes(obj.defaultLanguages, obj.defaultLanguage),
     autoPlay: typeof obj.autoPlay === 'boolean' ? obj.autoPlay : DEFAULT_SETTINGS.autoPlay,
+    autoAdvanceOnError:
+      typeof obj.autoAdvanceOnError === 'boolean'
+        ? obj.autoAdvanceOnError
+        : DEFAULT_SETTINGS.autoAdvanceOnError,
     showAvailableOnly:
       typeof obj.showAvailableOnly === 'boolean'
         ? obj.showAvailableOnly

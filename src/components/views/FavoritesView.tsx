@@ -98,11 +98,12 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             <Star className="w-7 h-7" aria-hidden="true" />
           </div>
           <h2 className="font-display text-xl font-semibold text-[#FFFFFF] mb-1.5">
-            No favorites saved yet
+            {unavailableCount > 0 ? 'No available favorites' : 'No favorites saved yet'}
           </h2>
           <p className="text-sm text-[#A1A1AA] max-w-md mb-6">
-            Select the star button on any channel card or inside the video player to keep your
-            go-to stations right here.
+            {unavailableCount > 0
+              ? 'Your remaining saved channels are unavailable. Remove the unavailable entries above or add new favorites from Live TV.'
+              : 'Select the star button on any channel card or inside the video player to keep your go-to stations right here.'}
           </p>
           <button
             type="button"

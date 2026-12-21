@@ -94,9 +94,10 @@ export const AboutView: React.FC<AboutViewProps> = ({
   onOpenSettings,
 }) => {
   return (
-    <div className="w-full space-y-10 pb-4">
+    <MotionConfig reducedMotion="user">
+      <div className="w-full space-y-10 pb-4">
       {/* Mini Landing Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-[#111111] border border-[#262626] p-8 sm:p-10 lg:p-12">
+      <motion.section className="relative overflow-hidden rounded-3xl bg-[#111111] border border-[#262626] p-8 sm:p-10 lg:p-12">
         <div
           className="pointer-events-none absolute -top-28 -right-24 w-[28rem] h-[28rem] rounded-full bg-[#06B6D4]/10 blur-3xl"
           aria-hidden="true"

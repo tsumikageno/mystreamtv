@@ -41,6 +41,7 @@ import { FavoritesView } from './components/views/FavoritesView';
 import { SettingsView } from './components/views/SettingsView';
 import { AboutView } from './components/views/AboutView';
 import { VideoPlayerOverlay } from './components/VideoPlayerOverlay';
+import { ToastProvider } from './components/ToastProvider';
 
 const PAGE_SIZE = 48;
 
@@ -512,7 +513,8 @@ export default function App() {
   }
 
   return (
-    <div className="h-dvh w-full overflow-hidden bg-[#000000] text-[#FFFFFF] flex">
+    <ToastProvider>
+      <div className="h-dvh w-full overflow-hidden bg-[#000000] text-[#FFFFFF] flex">
       <Sidebar
         activeSection={activeSection}
         onSelectSection={(section) => {
@@ -681,6 +683,7 @@ export default function App() {
           }}
         />
       )}
-    </div>
+      </div>
+    </ToastProvider>
   );
 }

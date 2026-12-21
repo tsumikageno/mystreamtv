@@ -253,6 +253,40 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         <div className="p-6 flex items-center justify-between gap-4">
           <div className="min-w-0">
             <p className="font-display text-base font-semibold text-[#FFFFFF]">
+              Automatically skip unavailable streams
+            </p>
+            <p className="mt-0.5 max-w-2xl text-sm text-[#A1A1AA]">
+              Try the next stream when one fails, then move to the next channel if none work.
+              Stops after several consecutive channel failures.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.autoAdvanceOnError}
+            aria-label="Automatically skip unavailable streams and channels"
+            data-testid="toggle-auto-advance-on-error"
+            data-tv-focusable="true"
+            onClick={() => {
+              const nextValue = !settings.autoAdvanceOnError;
+              onUpdateSettings({ ...settings, autoAdvanceOnError: nextValue });
+              flashNotice(nextValue ? 'Automatic stream skipping enabled' : 'Automatic stream skipping disabled');
+            }}
+            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              settings.autoAdvanceOnError ? 'bg-[#06B6D4]' : 'bg-[#1A1A1A] border border-[#262626]'
+            }`}
+          >
+            <span
+              className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
+                settings.autoAdvanceOnError ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
               Show available channels only
             </p>
             <p className="mt-0.5 text-sm text-[#A1A1AA]">

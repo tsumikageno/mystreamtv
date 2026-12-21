@@ -91,8 +91,23 @@ export interface PlayableChannel {
   hasHttpsStream: boolean;
   hasOnlineStream?: boolean;
   onlineStreamCount?: number;
+  isCustom?: boolean;
+  playlistId?: string;
+  playlistName?: string;
   website: string | null;
   network: string | null;
+}
+
+export interface CustomPlaylist {
+  id: string;
+  name: string;
+  source: 'url' | 'file';
+  sourceUrl?: string | null;
+  enabled: boolean;
+  addedAt: number;
+  updatedAt: number;
+  channelCount: number;
+  channels: PlayableChannel[];
 }
 
 export interface IptvCatalog {

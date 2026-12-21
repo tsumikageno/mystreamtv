@@ -67,44 +67,70 @@ Wrangler will print your live `https://<worker-name>.<subdomain>.workers.dev` UR
  *   &ua=<encoded_user_agent>    (optional)
  */
 
-// Optional: restrict requests to your deployed frontend origin.
-// Set to '*' during local testing, or 'https://mystreamtv.vercel.app' in production.
-const ALLOWED_ORIGIN = '*';
+// Restrict browser access to your own frontend origin(s).
+// Add 'http://localhost:3000' temporarily if testing locally.
+const ALLOWED_ORIGINS = ['https://mystreamtv.vercel.app'];
 
 const DEFAULT_USER_AGENT =
   'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36';
 
-function getCorsHeaders(request) {
-  const origin = request.headers.get('Origin');
-  const allowOrigin =
-    ALLOWED_ORIGIN === '*'
-      ? '*'
-      : origin && origin === ALLOWED_ORIGIN
-        ? origin
-        : ALLOWED_ORIGIN;
+const MAX_REDIRECTS = 5;
+const UPSTREAM_TIMEOUT_MS = 15000;
+const MAX_PLAYLIST_BYTES = 5 * 1024 * 1024; // 5 MB safety cap
 
+function getAllowedOrigin(request) {
+  const origin = request.headers.get('Origin');
+  if (ALLOWED_ORIGINS.includes('*')) return origin || '*';
+  if (origin && ALLOWED_ORIGINS.includes(origin)) return origin;
+  return null;
+}
+
+function getCorsHeaders(allowedOrigin) {
   return {
-    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Origin': allowedOrigin || ALLOWED_ORIGINS[0] || '',
     'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Origin, Range, Content-Type, Accept',
-    'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Content-Type',
+    'Access-Control-Expose-Headers': 'Content-Length, Content-Range, Content-Type, Accept-Ranges',
+    'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
 }
 
+function isOriginPermitted(request) {
+  if (ALLOWED_ORIGINS.includes('*')) return true;
+
+  const origin = request.headers.get('Origin');
+  if (origin) return ALLOWED_ORIGINS.includes(origin);
+
+  const referer = request.headers.get('Referer');
+  if (referer) {
+    try {
+      return ALLOWED_ORIGINS.includes(new URL(referer).origin);
+    } catch {
+      return false;
+    }
+  }
+
+  // Block direct hotlinking / non-browser scripts with no Origin or Referer
+  return false;
+}
+
 function isBlockedHostname(hostname) {
-  const host = hostname.toLowerCase();
+  const host = hostname.toLowerCase().replace(/\.$/, '');
   if (
     host === 'localhost' ||
     host === '0.0.0.0' ||
+    host === '::' ||
     host === '::1' ||
     host === '[::1]' ||
-    host.endsWith('.local')
+    host.endsWith('.local') ||
+    host.endsWith('.internal')
   ) {
     return true;
   }
-  // Block obvious private IPv4 ranges to avoid SSRF
-  if (/^(10\.|127\.|169\.254\.|192\.168\.)/.test(host)) {
+
+  // Block private IPv4 ranges
+  if (/^(10\.|127\.|169\.254\.|192\.168\.|0\.)/.test(host)) {
     return true;
   }
   const match172 = host.match(/^172\.(\d{1,3})\./);
@@ -112,10 +138,40 @@ function isBlockedHostname(hostname) {
     const second = Number(match172[1]);
     if (second >= 16 && second <= 31) return true;
   }
+
+  // Block private / link-local IPv6 ranges
+  const bareIpv6 = host.replace(/^\[|\]$/g, '');
+  if (/^(fc|fd|fe8|fe9|fea|feb|::ffff:(127\.|10\.|192\.168\.|169\.254\.))/i.test(bareIpv6)) {
+    return true;
+  }
+
   return false;
 }
 
-function isPlaylistResponse(targetUrl, contentType) {
+function validateTargetUrl(rawUrl, workerHostname) {
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return { error: 'Invalid target URL', status: 400 };
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    return { error: 'Only http and https URLs are supported', status: 400 };
+  }
+
+  if (parsed.hostname.toLowerCase() === workerHostname.toLowerCase()) {
+    return { error: 'Recursive proxy requests are blocked', status: 400 };
+  }
+
+  if (isBlockedHostname(parsed.hostname)) {
+    return { error: 'Blocked target host', status: 403 };
+  }
+
+  return { url: parsed };
+}
+
+function isPlaylistHint(targetUrl, contentType) {
   const ct = (contentType || '').toLowerCase();
   if (
     ct.includes('mpegurl') ||
@@ -166,11 +222,46 @@ function rewritePlaylist(playlistText, baseUrl, workerOrigin, referer, ua) {
     .join('\n');
 }
 
+async function fetchWithSafeRedirects(initialUrl, init, workerHostname) {
+  let currentUrl = initialUrl;
+
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const res = await fetch(currentUrl, {
+      ...init,
+      redirect: 'manual',
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+    });
+
+    if (res.status >= 300 && res.status < 400) {
+      const location = res.headers.get('Location');
+      if (!location) return { response: res, finalUrl: currentUrl };
+
+      const nextUrl = new URL(location, currentUrl).toString();
+      const check = validateTargetUrl(nextUrl, workerHostname);
+      if (check.error) {
+        return { error: check.error, status: check.status };
+      }
+
+      currentUrl = check.url.toString();
+      continue;
+    }
+
+    return { response: res, finalUrl: currentUrl };
+  }
+
+  return { error: 'Too many redirects', status: 502 };
+}
+
 export default {
   async fetch(request) {
-    const corsHeaders = getCorsHeaders(request);
+    const reqUrl = new URL(request.url);
+    const allowedOrigin = getAllowedOrigin(request);
+    const corsHeaders = getCorsHeaders(allowedOrigin);
 
     if (request.method === 'OPTIONS') {
+      if (!allowedOrigin) {
+        return new Response('Forbidden origin', { status: 403 });
+      }
       return new Response(null, { status: 204, headers: corsHeaders });
     }
 
@@ -178,11 +269,11 @@ export default {
       return new Response('Method not allowed', { status: 405, headers: corsHeaders });
     }
 
-    const reqUrl = new URL(request.url);
     const targetParam = reqUrl.searchParams.get('url');
     const referer = reqUrl.searchParams.get('referer')?.trim() || '';
     const ua = reqUrl.searchParams.get('ua')?.trim() || '';
 
+    // Public health check endpoint
     if (!targetParam) {
       return new Response(
         JSON.stringify({
@@ -199,22 +290,17 @@ export default {
       );
     }
 
-    let targetUrl;
-    try {
-      targetUrl = new URL(targetParam);
-    } catch {
-      return new Response('Invalid target URL', { status: 400, headers: corsHeaders });
+    // Enforce origin check on actual proxy requests
+    if (!isOriginPermitted(request)) {
+      return new Response('Forbidden origin', { status: 403, headers: corsHeaders });
     }
 
-    if (targetUrl.protocol !== 'http:' && targetUrl.protocol !== 'https:') {
-      return new Response('Only http and https URLs are supported', {
-        status: 400,
+    const validation = validateTargetUrl(targetParam, reqUrl.hostname);
+    if (validation.error) {
+      return new Response(validation.error, {
+        status: validation.status,
         headers: corsHeaders,
       });
-    }
-
-    if (isBlockedHostname(targetUrl.hostname)) {
-      return new Response('Blocked target host', { status: 403, headers: corsHeaders });
     }
 
     const upstreamHeaders = new Headers();
@@ -231,17 +317,15 @@ export default {
     }
 
     const range = request.headers.get('Range');
-    if (range) {
-      upstreamHeaders.set('Range', range);
-    }
+    if (range) upstreamHeaders.set('Range', range);
 
-    let upstreamResponse;
+    let result;
     try {
-      upstreamResponse = await fetch(targetUrl.toString(), {
-        method: request.method,
-        headers: upstreamHeaders,
-        redirect: 'follow',
-      });
+      result = await fetchWithSafeRedirects(
+        validation.url.toString(),
+        { method: request.method, headers: upstreamHeaders },
+        reqUrl.hostname
+      );
     } catch (err) {
       return new Response(`Upstream fetch failed: ${err?.message || 'Unknown error'}`, {
         status: 502,
@@ -249,41 +333,58 @@ export default {
       });
     }
 
+    if (result.error) {
+      return new Response(result.error, {
+        status: result.status,
+        headers: corsHeaders,
+      });
+    }
+
+    const { response: upstreamResponse, finalUrl } = result;
     const responseHeaders = new Headers(corsHeaders);
     const contentType = upstreamResponse.headers.get('Content-Type') || '';
     const contentRange = upstreamResponse.headers.get('Content-Range');
-    const finalUrl = upstreamResponse.url || targetUrl.toString();
+    const acceptRanges = upstreamResponse.headers.get('Accept-Ranges');
+    const contentLength = upstreamResponse.headers.get('Content-Length');
+    const parsedLength = contentLength ? Number(contentLength) : 0;
 
     if (contentRange) responseHeaders.set('Content-Range', contentRange);
+    if (acceptRanges) responseHeaders.set('Accept-Ranges', acceptRanges);
 
-    if (
+    const shouldInspectPlaylist =
       request.method === 'GET' &&
       upstreamResponse.ok &&
-      isPlaylistResponse(finalUrl, contentType)
-    ) {
+      isPlaylistHint(finalUrl, contentType) &&
+      (!parsedLength || parsedLength <= MAX_PLAYLIST_BYTES);
+
+    if (shouldInspectPlaylist) {
       const playlistText = await upstreamResponse.text();
-      const rewritten = rewritePlaylist(
-        playlistText,
-        finalUrl,
-        reqUrl.origin,
-        referer,
-        ua
-      );
+      if (playlistText.trimStart().startsWith('#EXTM3U')) {
+        const rewritten = rewritePlaylist(
+          playlistText,
+          finalUrl,
+          reqUrl.origin,
+          referer,
+          ua
+        );
+        responseHeaders.set('Content-Type', 'application/vnd.apple.mpegurl; charset=utf-8');
+        responseHeaders.set('Cache-Control', 'no-store');
+        return new Response(rewritten, {
+          status: upstreamResponse.status,
+          headers: responseHeaders,
+        });
+      }
 
-      responseHeaders.set(
-        'Content-Type',
-        contentType || 'application/vnd.apple.mpegurl'
-      );
+      // Not actually an M3U8 playlist — return unmodified
+      if (contentType) responseHeaders.set('Content-Type', contentType);
       responseHeaders.set('Cache-Control', 'no-store');
-
-      return new Response(rewritten, {
+      return new Response(playlistText, {
         status: upstreamResponse.status,
         headers: responseHeaders,
       });
     }
 
     if (contentType) responseHeaders.set('Content-Type', contentType);
-    const contentLength = upstreamResponse.headers.get('Content-Length');
     if (contentLength) responseHeaders.set('Content-Length', contentLength);
     responseHeaders.set('Cache-Control', 'public, max-age=15');
 
@@ -314,12 +415,12 @@ export default {
 
 Once you've verified everything works:
 
-1. Change `ALLOWED_ORIGIN` in your Worker script from `'*'` to your production origin:
+1. Set `ALLOWED_ORIGINS` in your Worker script to only your trusted frontend origin(s):
    ```javascript
-   const ALLOWED_ORIGIN = 'https://mystreamtv.vercel.app';
+   const ALLOWED_ORIGINS = ['https://mystreamtv.vercel.app'];
    ```
-   (If you also test locally, you can check an array containing both `https://mystreamtv.vercel.app` and `http://localhost:3000`.)
-2. Re-deploy the Worker so random third-party websites can't use your quota.
+   (Add `'http://localhost:3000'` temporarily if you also want to test locally.)
+2. Re-deploy the Worker so other websites and direct scripts are rejected with `403 Forbidden`.
 
 ---
 

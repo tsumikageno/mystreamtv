@@ -1,0 +1,37 @@
+name: Check IPTV Streams Weekly
+
+on:
+  schedule:
+    # Runs every Sunday at 03:00 UTC (11:00 AM PHT)
+    - cron: '0 3 * * 0'
+  workflow_dispatch: # Allows manual runs from the GitHub Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  check-streams:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run stream availability checker
+        run: node scripts/check-streams.mjs
+
+      - name: Commit updated available-streams.json
+        run: |
+          if [ -n "$(git status --porcelain public/data/available-streams.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add public/data/available-streams.json
+            git commit -m "chore: update available streams list"
+            git push
+          else
+            echo "No changes to available-streams.json"
+          fi

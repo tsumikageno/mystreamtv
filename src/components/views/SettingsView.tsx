@@ -1,8 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { RefreshCw, Trash2, Keyboard, Check } from 'lucide-react';
-import type { CatalogAvailabilitySummary, RawCountry, UserSettings } from '../../types/iptv';
+import type {
+  CatalogAvailabilitySummary,
+  CustomPlaylist,
+  RawCountry,
+  UserSettings,
+} from '../../types/iptv';
 import { formatAvailabilityDate, formatLanguageCode } from '../../lib/iptvData';
 import { isValidProxyBaseUrl } from '../../lib/streamProxy';
+import { CustomPlaylistsSection } from '../CustomPlaylistsSection';
 
 interface SettingsViewProps {
   settings: UserSettings;
@@ -15,6 +21,11 @@ interface SettingsViewProps {
   favoritesCount: number;
   recentCount: number;
   focusProxyNonce?: number;
+  customPlaylists: CustomPlaylist[];
+  onAddPlaylist: (playlist: CustomPlaylist) => { ok: boolean; error?: string };
+  onUpdatePlaylist: (playlist: CustomPlaylist) => { ok: boolean; error?: string };
+  onTogglePlaylist: (playlistId: string) => void;
+  onDeletePlaylist: (playlistId: string) => void;
   onClearCacheAndReload: () => void;
   onClearRecent: () => void;
   onClearFavorites: () => void;
@@ -42,6 +53,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   favoritesCount,
   recentCount,
   focusProxyNonce = 0,
+  customPlaylists,
+  onAddPlaylist,
+  onUpdatePlaylist,
+  onTogglePlaylist,
+  onDeletePlaylist,
   onClearCacheAndReload,
   onClearRecent,
   onClearFavorites,
@@ -346,6 +362,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Custom Playlists (M3U) */}
+      <CustomPlaylistsSection
+        playlists={customPlaylists}
+        proxyEnabled={settings.proxyEnabled}
+        proxyBaseUrl={settings.proxyBaseUrl}
+        onAddPlaylist={onAddPlaylist}
+        onUpdatePlaylist={onUpdatePlaylist}
+        onTogglePlaylist={onTogglePlaylist}
+        onDeletePlaylist={onDeletePlaylist}
+        onFlashNotice={flashNotice}
+      />
 
       {/* Catalog Cache & Device Data */}
       <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">

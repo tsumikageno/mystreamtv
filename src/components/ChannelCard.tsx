@@ -73,7 +73,13 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
           <span className="font-mono tabular-nums whitespace-nowrap shrink-0">
             {streamCountLabel}
           </span>
-          {!channel.hasHttpsStream && (
+          {channel.isCustom && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span className="text-[#22D3EE] whitespace-nowrap shrink-0">Custom</span>
+            </>
+          )}
+          {!channel.hasHttpsStream && !channel.isCustom && (
             <>
               <span aria-hidden="true">·</span>
               <span className="text-amber-400 whitespace-nowrap shrink-0">HTTP</span>

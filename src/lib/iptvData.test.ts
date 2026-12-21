@@ -209,6 +209,16 @@ test('parseAvailableStreamsPayload supports flat arrays, wrapped objects, and re
   assert.equal(wrapped.updatedAt, '2026-12-20T08:00:00Z');
   assert.equal(wrapped.totalVerified, 2);
 
+  const botOutput = parseAvailableStreamsPayload({
+    updatedAt: '2026-12-21T03:00:00Z',
+    totalChecked: 100,
+    totalAvailable: 2,
+    availableUrls: ['https://example.com/e.m3u8', 'https://example.com/f.m3u8'],
+  });
+  assert.ok(botOutput);
+  assert.equal(botOutput.updatedAt, '2026-12-21T03:00:00Z');
+  assert.equal(botOutput.totalVerified, 2);
+
   assert.equal(parseAvailableStreamsPayload(null), null);
   assert.equal(parseAvailableStreamsPayload({ foo: 'bar' }), null);
   assert.equal(parseAvailableStreamsPayload('<html>nope</html>'), null);

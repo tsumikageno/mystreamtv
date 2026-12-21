@@ -77,7 +77,8 @@ export function parseAvailableStreamsPayload(payload: unknown): StreamAvailabili
       updatedAt = obj.updated_at.trim();
     }
 
-    const candidate = obj.streams ?? obj.urls ?? obj.available ?? obj.availableStreams;
+    const candidate =
+      obj.availableUrls ?? obj.streams ?? obj.urls ?? obj.available ?? obj.availableStreams;
     if (Array.isArray(candidate)) {
       rawList = candidate;
     }
@@ -345,7 +346,7 @@ export function filterChannels(
   }
 
   return channels.filter((channel) => {
-    if (requireOnline && !channel.hasOnlineStream) {
+    if (requireOnline && !channel.hasOnlineStream && !channel.isCustom) {
       return false;
     }
     if (country && country !== 'ALL' && channel.countryCode !== country) {

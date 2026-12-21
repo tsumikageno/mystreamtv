@@ -1,10 +1,11 @@
-import type { UserSettings } from '../types/iptv';
+import type { CustomPlaylist, UserSettings } from '../types/iptv';
 
 export const STORAGE_KEYS = {
   favorites: 'mystreamtv:favorites',
   recent: 'mystreamtv:recent',
   settings: 'mystreamtv:settings',
   sidebarCollapsed: 'mystreamtv:sidebarCollapsed',
+  customPlaylists: 'mystreamtv:customPlaylists',
 } as const;
 
 export const MAX_RECENT_CHANNELS = 24;
@@ -159,5 +160,46 @@ export function saveSidebarCollapsed(
     adapter.setItem(STORAGE_KEYS.sidebarCollapsed, collapsed ? 'true' : 'false');
   } catch {
     // Ignore storage quota errors
+  }
+}
+
+export function loadCustomPlaylists(
+  adapter: StorageAdapter | null = getDefaultStorage()
+): CustomPlaylist[] {
+  if (!adapter) return [];
+  try {
+    const raw = adapter.getItem(STORAGE_KEYS.customPlaylists);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (item): item is CustomPlaylist =>
+        Boolean(item) &&
+        typeof item === 'object' &&
+        typeof (item as CustomPlaylist).id === 'string' &&
+        typeof (item as CustomPlaylist).name === 'string' &&
+        Array.isArray((item as CustomPlaylist).channels)
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPlaylists(
+  playlists: CustomPlaylist[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): { ok: boolean; error?: string } {
+  if (!adapter) {
+    return { ok: false, error: 'Browser storage is unavailable.' };
+  }
+  try {
+    adapter.setItem(STORAGE_KEYS.customPlaylists, JSON.stringify(playlists));
+    return { ok: true };
+  } catch {
+    return {
+      ok: false,
+      error:
+        'Playlist is too large for browser localStorage. Try a smaller playlist or remove unused playlists.',
+    };
   }
 }

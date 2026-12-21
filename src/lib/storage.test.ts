@@ -3,11 +3,13 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_SETTINGS,
   MAX_RECENT_CHANNELS,
+  loadCustomPlaylists,
   loadFavorites,
   loadRecent,
   loadSettings,
   loadSidebarCollapsed,
   recordRecentId,
+  saveCustomPlaylists,
   saveFavorites,
   saveRecent,
   saveSettings,
@@ -99,4 +101,36 @@ test('sidebar collapsed state defaults to false and persists changes', () => {
   assert.equal(loadSidebarCollapsed(store), true);
   saveSidebarCollapsed(false, store);
   assert.equal(loadSidebarCollapsed(store), false);
+});
+
+test('custom playlists persist cleanly and handle quota errors', () => {
+  const store = createMemoryStorage();
+  assert.deepEqual(loadCustomPlaylists(store), []);
+
+  const playlists = [
+    {
+      id: 'pl-1',
+      name: 'My List',
+      source: 'file' as const,
+      sourceUrl: null,
+      enabled: true,
+      addedAt: 1,
+      updatedAt: 1,
+      channelCount: 0,
+      channels: [],
+    },
+  ];
+  assert.deepEqual(saveCustomPlaylists(playlists, store), { ok: true });
+  assert.deepEqual(loadCustomPlaylists(store), playlists);
+
+  const failingStore: StorageAdapter = {
+    getItem: () => null,
+    setItem: () => {
+      throw new Error('QuotaExceededError');
+    },
+    removeItem: () => {},
+  };
+  const failed = saveCustomPlaylists(playlists, failingStore);
+  assert.equal(failed.ok, false);
+  assert.ok(failed.error);
 });

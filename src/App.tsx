@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
+  CustomPlaylist,
   IptvCatalog,
   LoadProgress,
   NavSection,
   PlayableChannel,
+  RawCategory,
   UserSettings,
 } from './types/iptv';
 import {
@@ -13,11 +15,13 @@ import {
   pickFeaturedChannel,
 } from './lib/iptvData';
 import {
+  loadCustomPlaylists,
   loadFavorites,
   loadRecent,
   loadSettings,
   loadSidebarCollapsed,
   recordRecentId,
+  saveCustomPlaylists,
   saveFavorites,
   saveRecent,
   saveSettings,
@@ -51,6 +55,9 @@ export default function App() {
   const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites());
   const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
+  const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
+    loadCustomPlaylists()
+  );
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
     loadSidebarCollapsed()
   );
@@ -147,6 +154,89 @@ export default function App() {
     saveFavorites([]);
   }, []);
 
+  const handleAddPlaylist = useCallback(
+    (playlist: CustomPlaylist): { ok: boolean; error?: string } => {
+      const next = [playlist, ...customPlaylists];
+      const result = saveCustomPlaylists(next);
+      if (result.ok) {
+        setCustomPlaylists(next);
+      }
+      return result;
+    },
+    [customPlaylists]
+  );
+
+  const handleUpdatePlaylist = useCallback(
+    (updated: CustomPlaylist): { ok: boolean; error?: string } => {
+      const next = customPlaylists.map((pl) => (pl.id === updated.id ? updated : pl));
+      const result = saveCustomPlaylists(next);
+      if (result.ok) {
+        setCustomPlaylists(next);
+      }
+      return result;
+    },
+    [customPlaylists]
+  );
+
+  const handleTogglePlaylist = useCallback((playlistId: string) => {
+    setCustomPlaylists((prev) => {
+      const next = prev.map((pl) =>
+        pl.id === playlistId ? { ...pl, enabled: !pl.enabled } : pl
+      );
+      saveCustomPlaylists(next);
+      return next;
+    });
+  }, []);
+
+  const handleDeletePlaylist = useCallback((playlistId: string) => {
+    setCustomPlaylists((prev) => {
+      const next = prev.filter((pl) => pl.id !== playlistId);
+      saveCustomPlaylists(next);
+      return next;
+    });
+  }, []);
+
+  const enabledCustomChannels = useMemo(() => {
+    const out: PlayableChannel[] = [];
+    for (const pl of customPlaylists) {
+      if (pl.enabled) {
+        out.push(...pl.channels);
+      }
+    }
+    return out;
+  }, [customPlaylists]);
+
+  const combinedChannels = useMemo(() => {
+    if (!catalog) return enabledCustomChannels;
+    if (enabledCustomChannels.length === 0) return catalog.channels;
+    return [...enabledCustomChannels, ...catalog.channels];
+  }, [catalog, enabledCustomChannels]);
+
+  const combinedChannelById = useMemo(() => {
+    const map = new Map<string, PlayableChannel>(catalog?.channelById);
+    for (const ch of enabledCustomChannels) {
+      map.set(ch.id, ch);
+    }
+    return map;
+  }, [catalog, enabledCustomChannels]);
+
+  const combinedCategories = useMemo((): RawCategory[] => {
+    if (!catalog) return [];
+    if (enabledCustomChannels.length === 0) return catalog.categories;
+    const seen = new Set(catalog.categories.map((c) => c.id.toLowerCase()));
+    const extras: RawCategory[] = [];
+    for (const ch of enabledCustomChannels) {
+      ch.categories.forEach((catId, idx) => {
+        if (!seen.has(catId)) {
+          seen.add(catId);
+          extras.push({ id: catId, name: ch.categoryNames[idx] || catId });
+        }
+      });
+    }
+    if (extras.length === 0) return catalog.categories;
+    return [...catalog.categories, ...extras].sort((a, b) => a.name.localeCompare(b.name));
+  }, [catalog, enabledCustomChannels]);
+
   const handlePlayChannel = useCallback((channel: PlayableChannel, queue: PlayableChannel[]) => {
     setActiveQueue(queue.length > 0 ? queue : [channel]);
     setActiveChannelId(channel.id);
@@ -159,9 +249,9 @@ export default function App() {
   }, []);
 
   const activeChannel = useMemo(() => {
-    if (!activeChannelId || !catalog) return null;
-    return catalog.channelById.get(activeChannelId) || null;
-  }, [activeChannelId, catalog]);
+    if (!activeChannelId) return null;
+    return combinedChannelById.get(activeChannelId) || null;
+  }, [activeChannelId, combinedChannelById]);
 
   const activeQueueIndex = useMemo(() => {
     if (!activeChannelId) return -1;
@@ -210,15 +300,15 @@ export default function App() {
 
   const discoverableChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(catalog.channels, {
+    return filterChannels(combinedChannels, {
       availableOnly: settings.showAvailableOnly,
       hasAvailabilityData: catalog.availability.loaded,
     });
-  }, [catalog, settings.showAvailableOnly]);
+  }, [catalog, combinedChannels, settings.showAvailableOnly]);
 
   const filteredChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(catalog.channels, {
+    return filterChannels(combinedChannels, {
       search: searchQuery,
       country: selectedCountry,
       category: selectedCategory,
@@ -228,6 +318,7 @@ export default function App() {
     });
   }, [
     catalog,
+    combinedChannels,
     searchQuery,
     selectedCountry,
     selectedCategory,
@@ -238,13 +329,13 @@ export default function App() {
   const favoriteChannels = useMemo(() => {
     if (!catalog) return [];
     return favoriteIds
-      .map((id) => catalog.channelById.get(id))
+      .map((id) => combinedChannelById.get(id))
       .filter((ch): ch is PlayableChannel => Boolean(ch));
-  }, [catalog, favoriteIds]);
+  }, [catalog, combinedChannelById, favoriteIds]);
 
   const homeFavoriteChannels = useMemo(() => {
     if (!availabilityFilterActive) return favoriteChannels;
-    return favoriteChannels.filter((ch) => ch.hasOnlineStream);
+    return favoriteChannels.filter((ch) => ch.hasOnlineStream || ch.isCustom);
   }, [favoriteChannels, availabilityFilterActive]);
 
   const filteredFavorites = useMemo(() => {
@@ -261,10 +352,12 @@ export default function App() {
   const recentChannels = useMemo(() => {
     if (!catalog) return [];
     const list = recentIds
-      .map((id) => catalog.channelById.get(id))
+      .map((id) => combinedChannelById.get(id))
       .filter((ch): ch is PlayableChannel => Boolean(ch));
-    return availabilityFilterActive ? list.filter((ch) => ch.hasOnlineStream) : list;
-  }, [catalog, recentIds, availabilityFilterActive]);
+    return availabilityFilterActive
+      ? list.filter((ch) => ch.hasOnlineStream || ch.isCustom)
+      : list;
+  }, [catalog, combinedChannelById, recentIds, availabilityFilterActive]);
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
@@ -287,14 +380,14 @@ export default function App() {
       parts.push(country ? country.name : selectedCountry);
     }
     if (selectedCategory !== 'all' && catalog) {
-      const cat = catalog.categories.find((c) => c.id.toLowerCase() === selectedCategory);
+      const cat = combinedCategories.find((c) => c.id.toLowerCase() === selectedCategory);
       parts.push(cat ? cat.name : selectedCategory);
     }
     if (settings.defaultLanguage !== 'all') {
       parts.push(`Language: ${settings.defaultLanguage.toUpperCase()}`);
     }
     return parts.length > 0 ? parts.join(' · ') : null;
-  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, catalog]);
+  }, [searchQuery, selectedCountry, selectedCategory, settings.defaultLanguage, catalog, combinedCategories]);
 
   const handleResetFilters = useCallback(() => {
     setSearchQuery('');
@@ -365,7 +458,7 @@ export default function App() {
         }}
         totalChannels={discoverableChannels.length}
         favoritesCount={favoriteChannels.length}
-        categories={catalog.categories}
+        categories={combinedCategories}
         selectedCategory={selectedCategory}
         onSelectCategory={handleSelectCategory}
         isCollapsed={sidebarCollapsed}
@@ -408,7 +501,7 @@ export default function App() {
               favoriteChannels={homeFavoriteChannels}
               recommendedChannels={recommendedChannels}
               favoriteSet={favoriteSet}
-              categories={catalog.categories}
+              categories={combinedCategories}
               totalChannels={discoverableChannels.length}
               totalCountries={catalog.countries.length}
               onPlay={handlePlayChannel}
@@ -462,6 +555,11 @@ export default function App() {
               favoritesCount={favoriteChannels.length}
               recentCount={recentChannels.length}
               focusProxyNonce={focusProxyNonce}
+              customPlaylists={customPlaylists}
+              onAddPlaylist={handleAddPlaylist}
+              onUpdatePlaylist={handleUpdatePlaylist}
+              onTogglePlaylist={handleTogglePlaylist}
+              onDeletePlaylist={handleDeletePlaylist}
               onClearCacheAndReload={() => void fetchCatalog(true)}
               onClearRecent={handleClearRecent}
               onClearFavorites={handleClearFavorites}

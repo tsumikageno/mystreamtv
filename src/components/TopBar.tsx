@@ -44,7 +44,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="shrink-0 z-30 bg-[#111111] border-b border-[#262626]">
-      <div className="min-h-[68px] py-2 px-3 sm:px-6 lg:px-8 flex flex-wrap items-center gap-2 sm:gap-5 lg:h-[68px] lg:py-0 lg:flex-nowrap lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="min-h-[68px] py-2 px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-5 lg:h-[68px] lg:py-0 lg:flex-nowrap lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
         {/* Compact mobile brand; navigation lives in the bottom bar */}
         <div className="flex items-center lg:hidden shrink-0">
           <BrandLogo compact />
@@ -56,7 +56,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </span>
 
         {/* Centered search and country controls */}
-        <div className="order-2 basis-full flex min-w-0 items-center justify-center gap-2 sm:order-none sm:basis-auto sm:flex-1 sm:gap-3 lg:col-start-2 lg:w-full">
+        <div className="flex flex-1 min-w-0 items-center justify-center gap-2 sm:gap-3 lg:col-start-2 lg:w-full">
           <div className="flex-1 min-w-0 max-w-2xl relative">
           <label htmlFor="channel-search" className="sr-only">
             Search channels by name

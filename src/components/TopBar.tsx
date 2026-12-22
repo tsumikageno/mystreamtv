@@ -37,7 +37,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   const [newProfileName, setNewProfileName] = useState('');
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
-  const activeProfile = profiles.find((profile) => profile.id === activeProfileId) ?? profiles[0];
   const countryOptions = useMemo(
     () =>
       countries.map((country) => ({
@@ -180,7 +179,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           </section>
         </div>
       )}
-      </div>
     </header>
   );
 };

@@ -85,9 +85,10 @@ export default function App() {
   const initialProfile = profiles.find((profile) => profile.id === activeProfileId) ?? profiles[0];
   const [settings, setSettings] = useState<UserSettings>(() => initialProfile?.settings ?? loadSettings());
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => initialProfile?.favorites ?? loadFavorites());
-  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(() => loadDismissedChannels());
+  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(
+    () => initialProfile?.dismissedChannelIds ?? loadDismissedChannels()
+  );
   const [recentIds, setRecentIds] = useState<string[]>(() => initialProfile?.recent ?? loadRecent());
-  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(() => initialProfile?.dismissedChannelIds ?? []);
   const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
     initialProfile?.customPlaylists ?? loadCustomPlaylists()
   );

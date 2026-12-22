@@ -115,6 +115,7 @@ export interface HouseholdProfile {
   recent: string[];
   settings: UserSettings;
   customPlaylists: CustomPlaylist[];
+  dismissedChannelIds: string[];
   createdAt: number;
   updatedAt: number;
 }

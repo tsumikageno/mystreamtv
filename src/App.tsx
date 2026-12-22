@@ -87,6 +87,7 @@ export default function App() {
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => initialProfile?.favorites ?? loadFavorites());
   const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(() => loadDismissedChannels());
   const [recentIds, setRecentIds] = useState<string[]>(() => initialProfile?.recent ?? loadRecent());
+  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(() => initialProfile?.dismissedChannelIds ?? []);
   const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
     initialProfile?.customPlaylists ?? loadCustomPlaylists()
   );
@@ -148,15 +149,16 @@ export default function App() {
       activeProfile.settings === settings &&
       activeProfile.favorites === favoriteIds &&
       activeProfile.recent === recentIds &&
+      activeProfile.dismissedChannelIds === dismissedChannelIds &&
       activeProfile.customPlaylists === customPlaylists
     ) return;
     const nextProfiles = profiles.map((profile) =>
       profile.id === activeProfileId
-        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, customPlaylists, updatedAt: Date.now() }
+        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, dismissedChannelIds, customPlaylists, updatedAt: Date.now() }
         : profile
     );
     if (saveHouseholdProfiles(nextProfiles).ok) setProfiles(nextProfiles);
-  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, customPlaylists]);
+  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, dismissedChannelIds, customPlaylists]);
 
 
 
@@ -191,6 +193,7 @@ export default function App() {
     setSettings(profile.settings);
     setFavoriteIds(profile.favorites);
     setRecentIds(profile.recent);
+    setDismissedChannelIds(profile.dismissedChannelIds ?? []);
     setCustomPlaylists(profile.customPlaylists);
     setSelectedCountries(profile.settings.defaultCountries);
     setSearchQuery('');
@@ -212,6 +215,7 @@ export default function App() {
     setSettings(profile.settings);
     setFavoriteIds([]);
     setRecentIds([]);
+    setDismissedChannelIds([]);
     setCustomPlaylists([]);
     setSelectedCountries([]);
     setSearchQuery('');
@@ -243,6 +247,7 @@ export default function App() {
       setSettings(fallback.settings);
       setFavoriteIds(fallback.favorites);
       setRecentIds(fallback.recent);
+      setDismissedChannelIds(fallback.dismissedChannelIds ?? []);
       setCustomPlaylists(fallback.customPlaylists);
       setSelectedCountries(fallback.settings.defaultCountries);
       setActiveSection('home');
@@ -276,6 +281,14 @@ export default function App() {
       }
       return next;
     });
+  }, []);
+
+  const handleDismissChannel = useCallback((channelId: string) => {
+    setDismissedChannelIds((prev) => prev.includes(channelId) ? prev : [...prev, channelId]);
+  }, []);
+
+  const handleRestoreDismissedChannel = useCallback((channelId: string) => {
+    setDismissedChannelIds((prev) => prev.filter((id) => id !== channelId));
   }, []);
 
   const handleClearRecent = useCallback(() => {
@@ -346,6 +359,7 @@ export default function App() {
       setSelectedCountries(nextState.settings.defaultCountries);
       setFavoriteIds(nextState.favorites);
       setRecentIds(nextState.recent);
+      setDismissedChannelIds(nextState.dismissedChannelIds);
       setSidebarCollapsed(nextState.sidebarCollapsed);
       return { ok: true };
     },
@@ -568,6 +582,11 @@ export default function App() {
       : list;
   }, [catalog, combinedChannelById, recentIds, availabilityFilterActive]);
 
+  const recommendationCandidates = useMemo(
+    () => discoverableChannels.filter((channel) => !dismissedChannelIds.includes(channel.id)),
+    [discoverableChannels, dismissedChannelIds]
+  );
+
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
     return pickFeaturedChannel(sortChannelsForHome(discoverableChannels.filter((channel) => !dismissedChannelSet.has(channel.id))), recentIds, favoriteIds);
@@ -739,6 +758,7 @@ export default function App() {
               totalCountries={catalog.countries.length}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
+              onDismissChannel={handleDismissChannel}
               onOpenLive={handleOpenLive}
               onOpenFavorites={() => setActiveSection('favorites')}
               hasActiveSearchOrFilter={hasActiveSearchOrFilter}
@@ -793,6 +813,8 @@ export default function App() {
               recentCount={recentChannels.length}
               favoriteIds={favoriteIds}
               recentIds={recentIds}
+              dismissedChannels={dismissedChannelIds.map((id) => allChannelById.get(id)).filter((ch): ch is PlayableChannel => Boolean(ch))}
+              onRestoreDismissedChannel={handleRestoreDismissedChannel}
               sidebarCollapsed={sidebarCollapsed}
               focusProxyNonce={focusProxyNonce}
               focusPlaylistsNonce={focusPlaylistsNonce}

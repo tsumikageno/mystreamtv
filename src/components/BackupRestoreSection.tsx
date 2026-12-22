@@ -16,6 +16,7 @@ interface BackupRestoreSectionProps {
   settings: UserSettings;
   favorites: string[];
   recent: string[];
+  dismissedChannelIds: string[];
   sidebarCollapsed: boolean;
   customPlaylists: CustomPlaylist[];
   onApplyBackup: (nextState: CurrentAppState) => { ok: boolean; error?: string };
@@ -26,6 +27,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({
   settings,
   favorites,
   recent,
+  dismissedChannelIds,
   sidebarCollapsed,
   customPlaylists,
   onApplyBackup,
@@ -39,6 +41,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({
     settings,
     favorites,
     recent,
+    dismissedChannelIds,
     sidebarCollapsed,
     customPlaylists,
   };
@@ -83,6 +86,7 @@ export const BackupRestoreSection: React.FC<BackupRestoreSectionProps> = ({
             settings: pendingBackup.settings,
             favorites: pendingBackup.favorites,
             recent: pendingBackup.recent,
+            dismissedChannelIds: pendingBackup.dismissedChannelIds,
             sidebarCollapsed: pendingBackup.sidebarCollapsed,
             customPlaylists: pendingBackup.customPlaylists,
           };

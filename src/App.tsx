@@ -66,7 +66,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [progress, setProgress] = useState<LoadProgress>({
     step: 0,
-    totalSteps: 8,
+    totalSteps: 7,
     label: 'Initializing MyStreamTV...',
     percent: 4,
   });

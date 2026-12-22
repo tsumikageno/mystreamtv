@@ -91,7 +91,7 @@ export interface PlayableChannel {
   countryName: string;
   countryFlag: string;
   languages: string[];
-  feedLanguages: string[];
+  feedLanguages?: string[];
   categories: string[];
   categoryNames: string[];
   logoUrl: string | null;

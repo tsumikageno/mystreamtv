@@ -117,7 +117,7 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
             : `Add ${channel.name} to favorites`
         }
         aria-pressed={isFavorite}
-        className={`absolute top-2.5 right-2.5 p-2 rounded-xl transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+        className={`absolute top-2 right-2 min-h-11 min-w-11 p-2 rounded-xl transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
           isFavorite
             ? 'text-[#22D3EE] bg-[#06B6D4]/15 hover:bg-[#06B6D4]/25'
             : 'text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-black/60'

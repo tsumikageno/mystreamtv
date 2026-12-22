@@ -121,7 +121,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const flashNotice = (msg: string) => toast.success(msg);
 
   return (
-    <div className="max-w-4xl space-y-8">
+    <div className="w-full space-y-8">
       <div className="flex items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#FFFFFF]">

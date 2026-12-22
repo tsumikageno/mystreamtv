@@ -139,8 +139,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="pointer-events-none absolute -right-24 -top-24 w-96 h-96 rounded-full bg-[#06B6D4]/8 blur-3xl"
             aria-hidden="true"
           />
-          <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-8">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-6 min-w-0">
+          <div className="relative flex flex-col xl:flex-row xl:items-center xl:justify-between gap-6 xl:gap-8">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-6 w-full min-w-0">
               <ChannelLogo
                 name={featured.name}
                 logoUrl={featured.logoUrl}
@@ -151,7 +151,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <p className="text-sm font-medium text-[#22D3EE] mb-1.5">
                   {recentChannels[0]?.id === featured.id ? 'Continue Watching' : 'Featured Broadcast'}
                 </p>
-                <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FFFFFF] tracking-tight leading-tight">
+                <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#FFFFFF] tracking-tight leading-tight break-words">
                   {featured.name}
                 </h1>
                 <div className="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-[#A1A1AA]">
@@ -174,7 +174,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex w-full flex-wrap items-center gap-3 xl:w-auto xl:shrink-0">
               <button
                 type="button"
                 onClick={() => onPlay(featured, recommendedChannels)}

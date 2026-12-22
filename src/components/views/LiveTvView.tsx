@@ -69,11 +69,12 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                 onClick={handleExportM3u}
                 data-testid="btn-export-live-m3u"
                 data-tv-focusable="true"
+                aria-label="Export filtered channels as M3U"
                 title="Export currently filtered channels as an .m3u playlist (raw stream URLs)"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <Download className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
-                Export .m3u
+                <span className="hidden sm:inline">Export .m3u</span>
               </button>
             )}
 
@@ -81,11 +82,13 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
               <button
                 type="button"
                 onClick={onResetFilters}
+                aria-label="Reset filters"
+                title="Reset filters"
                 data-tv-focusable="true"
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
               >
                 <RotateCcw className="w-4 h-4" aria-hidden="true" />
-                Reset filters
+                <span className="hidden sm:inline">Reset filters</span>
               </button>
             )}
           </div>

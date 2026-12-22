@@ -614,6 +614,7 @@ export async function loadIptvCatalog(
 export function sortChannelsForHome(channels: PlayableChannel[]): PlayableChannel[] {
   const score = (channel: PlayableChannel): number =>
     ((channel.feedLanguages ?? []).includes('eng') ? 100 : 0) +
+    ((channel.feedLanguages?.length ?? 0) > 0 && !(channel.feedLanguages ?? []).includes('eng') ? -60 : 0) +
     (channel.hasOnlineStream ? 40 : 0) +
     (channel.hasHttpsStream ? 15 : 0) +
     (channel.logoUrl ? 10 : 0) +

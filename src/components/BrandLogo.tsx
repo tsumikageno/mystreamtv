@@ -6,11 +6,19 @@ interface BrandLogoProps {
 }
 
 export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, className = '' }) => {
+  if (compact) {
+    return (
+      <span className={`font-display text-base font-bold tracking-tight text-[#FFFFFF] leading-none whitespace-nowrap shrink-0 select-none ${className}`}>
+        MyStream<span className="text-[#06B6D4]">TV</span>
+      </span>
+    );
+  }
+
   return (
     <div className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 select-none ${className}`}>
       <svg
-        width={compact ? 30 : 34}
-        height={compact ? 30 : 34}
+        width={34}
+        height={34}
         viewBox="0 0 36 36"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -22,11 +30,9 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({ compact = false, className
         <path d="M12 31H24" stroke="#06B6D4" strokeWidth="2.4" strokeLinecap="round" />
         <path d="M18 27V31" stroke="#06B6D4" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
-      {!compact && (
-        <span className="font-display text-xl font-bold tracking-tight text-[#FFFFFF] leading-none">
-          MyStream<span className="text-[#06B6D4]">TV</span>
-        </span>
-      )}
+      <span className="font-display text-xl font-bold tracking-tight text-[#FFFFFF] leading-none">
+        MyStream<span className="text-[#06B6D4]">TV</span>
+      </span>
     </div>
   );
 };

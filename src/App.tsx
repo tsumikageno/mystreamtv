@@ -346,6 +346,7 @@ export default function App() {
       setSelectedCountries(nextState.settings.defaultCountries);
       setFavoriteIds(nextState.favorites);
       setRecentIds(nextState.recent);
+      setDismissedChannelIds(nextState.dismissedChannelIds);
       setSidebarCollapsed(nextState.sidebarCollapsed);
       return { ok: true };
     },

@@ -210,6 +210,39 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         <div className="p-6 flex items-center justify-between gap-4">
+          <div className="min-w-0">
+            <p className="font-display text-base font-semibold text-[#FFFFFF]">
+              Captions
+            </p>
+            <p className="mt-0.5 text-sm text-[#A1A1AA]">
+              Show subtitles when the current stream provides a supported caption track.
+            </p>
+          </div>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={settings.captionsEnabled}
+            aria-label="Enable captions"
+            data-testid="toggle-captions"
+            data-tv-focusable="true"
+            onClick={() => {
+              const nextValue = !settings.captionsEnabled;
+              onUpdateSettings({ ...settings, captionsEnabled: nextValue });
+              flashNotice(nextValue ? 'Captions enabled' : 'Captions disabled');
+            }}
+            className={`relative w-14 h-8 rounded-full transition-colors cursor-pointer shrink-0 focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+              settings.captionsEnabled ? 'bg-[#06B6D4]' : 'bg-[#1A1A1A] border border-[#262626]'
+            }`}
+          >
+            <span
+              className={`block w-6 h-6 rounded-full bg-[#FFFFFF] shadow-sm transition-transform ${
+                settings.captionsEnabled ? 'translate-x-7' : 'translate-x-1'
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="p-6 flex items-center justify-between gap-4">
           <div>
             <p className="font-display text-base font-semibold text-[#FFFFFF]">
               Auto-Play Streams

@@ -234,6 +234,11 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     };
 
     let cancelled = false;
+    const applyNativeCaptionPreference = () => {
+      for (let index = 0; index < video.textTracks.length; index += 1) {
+        video.textTracks[index].mode = captionsEnabled ? 'showing' : 'disabled';
+      }
+    };
 
     const handleNativeError = () => {
       if (cancelled) return;
@@ -297,11 +302,6 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       !activeStream.isHls
     ) {
       video.src = playbackUrl;
-      const applyNativeCaptionPreference = () => {
-        for (let index = 0; index < video.textTracks.length; index += 1) {
-          video.textTracks[index].mode = captionsEnabled ? 'showing' : 'disabled';
-        }
-      };
       video.addEventListener('loadedmetadata', applyNativeCaptionPreference);
       video.addEventListener('error', handleNativeError);
       video.addEventListener('loadedmetadata', attemptPlay, { once: true });
@@ -318,6 +318,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     return () => {
       cancelled = true;
       video.removeEventListener('error', handleNativeError);
+      video.removeEventListener('loadedmetadata', applyNativeCaptionPreference);
       video.textTracks && Array.from(video.textTracks).forEach((track) => {
         if (track.mode === 'showing') track.mode = 'disabled';
       });

@@ -476,6 +476,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         settings={settings}
         favorites={favoriteIds}
         recent={recentIds}
+        dismissedChannelIds={dismissedChannels.map((channel) => channel.id)}
         sidebarCollapsed={sidebarCollapsed}
         customPlaylists={customPlaylists}
         onApplyBackup={onApplyBackup}

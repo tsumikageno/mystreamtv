@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_SETTINGS,
+  createHouseholdProfile,
+  loadActiveProfileId,
+  loadHouseholdProfiles,
+  saveActiveProfileId,
+  saveHouseholdProfiles,
   MAX_RECENT_CHANNELS,
   loadCustomPlaylists,
   loadFavorites,
@@ -138,4 +143,28 @@ test('custom playlists persist cleanly and handle quota errors', () => {
   const failed = saveCustomPlaylists(playlists, failingStore);
   assert.equal(failed.ok, false);
   assert.ok(failed.error);
+});
+
+
+test('household profiles migrate legacy data and persist independently', () => {
+  const store = createMemoryStorage();
+  saveFavorites(['legacy-fav'], store);
+  saveRecent(['legacy-recent'], store);
+  saveSettings({ ...DEFAULT_SETTINGS, defaultCountries: ['PH'] }, store);
+
+  const profiles = loadHouseholdProfiles(store);
+  assert.equal(profiles.length, 1);
+  assert.equal(profiles[0].name, 'My TV');
+  assert.deepEqual(profiles[0].favorites, ['legacy-fav']);
+  assert.deepEqual(profiles[0].recent, ['legacy-recent']);
+  assert.deepEqual(profiles[0].settings.defaultCountries, ['PH']);
+
+  const second = createHouseholdProfile('Mom', 1234);
+  const next = [...profiles, second];
+  assert.deepEqual(saveHouseholdProfiles(next, store), { ok: true });
+  saveActiveProfileId(second.id, store);
+  const loaded = loadHouseholdProfiles(store);
+  assert.equal(loadActiveProfileId(loaded, store), second.id);
+  assert.deepEqual(loaded[1].favorites, []);
+  assert.deepEqual(loaded[1].customPlaylists, []);
 });

@@ -19,9 +19,12 @@ A responsive, TV-friendly web-based IPTV player powered by the public [`iptv-org
 ### Browsing & Personalization
 - **Home, Live TV & Favorites**: Browse the catalog, revisit saved channels, and keep favorites organized.
 - **Recently Watched**: Quickly return to channels played recently.
+- **Smart Channel Ranking**: Prioritizes useful signals such as English-language feeds and stream availability without restricting discovery to English-speaking countries.
+- **Not Interested**: Dismiss channels from recommendations and manage dismissed channels from Settings.
+- **Household Profiles**: Create and switch between separate local profiles, each with its own favorites, history, preferences, playlists, and dismissed channels.
 - **Custom Playlists**: Add personal channel sources and manage their availability.
 - **Favorites Resilience**: Favorites from disabled custom playlists remain accessible and playable from Favorites. Unresolvable saved entries can be identified and removed without clearing valid favorites.
-- **Persistent Preferences**: Favorites, Recently Watched history, sidebar state, and preferences are saved locally in the browser.
+- **Persistent Local Preferences**: Favorites, Recently Watched history, sidebar state, and preferences are saved locally in the browser. Household profiles are device-local and do not sync between devices.
 
 ### Interface & Accessibility
 - **True Black & Matte Black UI**: High-contrast `#000000` / `#111111` surfaces with cyan accents (`#06B6D4` / `#22D3EE`).
@@ -85,7 +88,7 @@ npm run build
 - `test` runs the automated test files in `tests/*.test.ts`.
 - `build` creates the production bundle.
 
-GitHub Actions runs these checks for pull requests targeting `main` and pushes to `main`. CI installs dependencies with Bun using the committed lockfile.
+GitHub Actions runs TypeScript checks, automated tests, and the production build for pull requests targeting `main` and pushes to `main`. CI installs dependencies with Bun using the committed lockfile.
 
 ### Production Preview
 
@@ -95,12 +98,9 @@ npm run preview
 
 ### Deployment (Vercel)
 
-MyStreamTV is a Vite application and can be deployed to Vercel:
+MyStreamTV is deployed on Vercel using Vite, `npm run build`, and the `dist` output directory.
 
-1. Import this repository into Vercel.
-2. Use the Vite build command: `npm run build`.
-3. Set the output directory to `dist`.
-4. Deploy.
+To conserve deployment usage, Vercel is configured to skip Preview deployments and build Production from `main`. Pull requests are therefore verified by GitHub Actions rather than Vercel Preview URLs. After a reviewed PR is merged, verify the production deployment and test the live app.
 
 The SEO metadata, favicons, `robots.txt`, and `sitemap.xml` are configured for [https://mystreamtv.vercel.app/](https://mystreamtv.vercel.app/).
 
@@ -117,25 +117,30 @@ The SEO metadata, favicons, `robots.txt`, and `sitemap.xml` are configured for [
 - [x] Shared toast notification system.
 - [x] Favorites resilience for disabled or removed custom playlists.
 - [x] Automated test foundation and GitHub Actions CI.
+- [x] Responsive Settings layout, mobile navigation, and tablet channel grid.
+- [x] Closed captions support and player caption controls.
+- [x] Lazy loading and performance improvements.
+- [x] Smart channel ranking and Not Interested dismissal controls.
+- [x] Household profiles with separate local preferences and channel data.
 
 ### Next Up
 
-- [ ] **Settings layout**: Make the Settings view use the full available screen/content area consistently with the other main views.
-- [ ] **Closed Captions (CC)**: Add player caption controls to turn captions on/off and select an available subtitle track. Only expose tracks actually provided by the current stream; support keyboard and TV D-pad navigation.
-- [ ] **Expanded regression coverage**: Gradually add tests for playback state, automatic fallback, Favorites/custom playlists, and TV remote navigation.
-- [ ] **Usability polish**: Continue checking responsive layouts, focus behavior, and player controls across desktop, mobile, and TV-sized screens.
+- [ ] Expand regression coverage for playback, fallback, favorites, playlists, profile switching, and recommendation filtering.
+- [ ] Improve recommendation quality while keeping discovery country-neutral and avoiding overly aggressive language filtering.
+- [ ] Continue usability and responsive-layout checks across desktop, mobile, and tablet.
 
 ## Development Workflow
 
 - Build changes in focused feature or fix branches.
 - Open a pull request for each meaningful phase.
-- Keep TypeScript checks, automated tests, and production build green before merging.
-- Use review feedback to address meaningful issues.
-- Merge only after the PR has been reviewed and approved.
+- Keep TypeScript checks, automated tests, and the production build green in GitHub Actions before merging.
+- Review each completed PR and address meaningful feedback.
+- Merge only after checks are green and the changes have been reviewed and approved.
+- Vercel Preview deployments are intentionally skipped; verify the production deployment after merging into `main`.
 
 ## Data & Disclaimer
 
-MyStreamTV does not host, upload, or control video streams. Channel metadata, logos, and publicly available stream links are sourced from the community-maintained [`iptv-org`](https://github.com/iptv-org/api) public API. Stream availability, quality, and regional access depend on the respective broadcasters and source providers.
+MyStreamTV does not host, upload, or control video streams. Channel metadata, logos, and publicly available stream links are sourced from the community-maintained [`iptv-org`](https://github.com/iptv-org/api) public API. Stream availability, quality, and regional access depend on the respective broadcasters and source providers. Household profiles and preferences are stored locally in the browser and are not synced between devices.
 
 ## License
 

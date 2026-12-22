@@ -29,6 +29,7 @@ interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
   mode: 'full' | 'mini';
   autoPlay: boolean;
+  captionsEnabled: boolean;
   autoAdvanceOnError: boolean;
   canAutoAdvanceNext: boolean;
   onAutoNextChannel: () => void;
@@ -51,6 +52,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   channel,
   mode,
   autoPlay,
+  captionsEnabled,
   autoAdvanceOnError,
   canAutoAdvanceNext,
   onAutoNextChannel,
@@ -253,6 +255,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         levelLoadingTimeOut: 12000,
       });
       hlsRef.current = hls;
+      hls.subtitleDisplay = captionsEnabled;
 
       hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
         if (cancelled) return;
@@ -294,6 +297,12 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       !activeStream.isHls
     ) {
       video.src = playbackUrl;
+      const applyNativeCaptionPreference = () => {
+        for (let index = 0; index < video.textTracks.length; index += 1) {
+          video.textTracks[index].mode = captionsEnabled ? 'showing' : 'disabled';
+        }
+      };
+      video.addEventListener('loadedmetadata', applyNativeCaptionPreference);
       video.addEventListener('error', handleNativeError);
       video.addEventListener('loadedmetadata', attemptPlay, { once: true });
     } else {
@@ -309,6 +318,9 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     return () => {
       cancelled = true;
       video.removeEventListener('error', handleNativeError);
+      video.textTracks && Array.from(video.textTracks).forEach((track) => {
+        if (track.mode === 'showing') track.mode = 'disabled';
+      });
       video.removeEventListener('loadedmetadata', attemptPlay);
       if (hlsRef.current) {
         hlsRef.current.destroy();
@@ -317,7 +329,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       video.removeAttribute('src');
       video.load();
     };
-  }, [activeStream, playbackUrl, autoPlay, reloadNonce, handlePlaybackFailure]);
+  }, [activeStream, playbackUrl, autoPlay, captionsEnabled, reloadNonce, handlePlaybackFailure]);
 
   // Listen to browser fullscreen changes
   useEffect(() => {

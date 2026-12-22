@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Play, Star } from 'lucide-react';
+import { ArrowRight, Play, Star, ListVideo, Heart, Grid2X2, Tv } from 'lucide-react';
 import type { PlayableChannel, RawCategory } from '../../types/iptv';
 import { ChannelCard } from '../ChannelCard';
 import { ChannelLogo } from '../ChannelLogo';
@@ -68,7 +68,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">View all in Live TV</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <ListVideo className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -247,7 +247,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               className="inline-flex min-h-10 min-w-10 justify-center rounded-lg items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
             >
   <span className="hidden sm:inline">See all</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+              <Heart className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
@@ -281,7 +281,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">All Channels</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <Grid2X2 className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -321,7 +321,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">Full Guide</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            <Tv className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

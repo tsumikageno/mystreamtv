@@ -169,7 +169,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               aria-label="Expand sidebar"
               className="w-11 h-11 rounded-xl flex items-center justify-center hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
-              <BrandLogo compact />
+              <BrandLogo iconOnly />
             </button>
           ) : (
             <>

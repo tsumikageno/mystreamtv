@@ -14,6 +14,7 @@ import {
   formatLanguageCode,
   loadIptvCatalog,
   pickFeaturedChannel,
+  sortChannelsForHome,
 } from './lib/iptvData';
 import {
   loadCustomPlaylists,
@@ -65,7 +66,7 @@ export default function App() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [progress, setProgress] = useState<LoadProgress>({
     step: 0,
-    totalSteps: 7,
+    totalSteps: 8,
     label: 'Initializing MyStreamTV...',
     percent: 4,
   });
@@ -460,15 +461,15 @@ export default function App() {
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
-    return pickFeaturedChannel(discoverableChannels, recentIds, favoriteIds);
+    return pickFeaturedChannel(sortChannelsForHome(discoverableChannels), recentIds, favoriteIds);
   }, [catalog, discoverableChannels, recentIds, favoriteIds]);
 
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(discoverableChannels, {
+    return sortChannelsForHome(filterChannels(discoverableChannels, {
       countries: settings.defaultCountries,
       languages: settings.defaultLanguages,
-    });
+    }));
   }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages]);
 
   const activeFilterSummary = useMemo(() => {

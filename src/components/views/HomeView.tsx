@@ -183,6 +183,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleFavorite(featured.id)}
+                aria-label={favoriteSet.has(featured.id) ? "Remove from favorites" : "Add to favorites"}
+                title={favoriteSet.has(featured.id) ? "Remove from favorites" : "Add to favorites"}
                 data-tv-focusable="true"
                 aria-pressed={favoriteSet.has(featured.id)}
                 className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border text-base font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400 ${
@@ -195,7 +197,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className={`w-4 h-4 ${favoriteSet.has(featured.id) ? 'fill-current' : ''}`}
                   aria-hidden="true"
                 />
-                {favoriteSet.has(featured.id) ? 'Saved' : 'Favorite'}
+                <span className="hidden sm:inline">{favoriteSet.has(featured.id) ? 'Saved' : 'Favorite'}</span>
               </button>
             </div>
           </div>

@@ -1,5 +1,5 @@
 {
-  "name": "MyStreamTV — Live Web IPTV Player",
+  "name": "MyStreamTV",
   "short_name": "MyStreamTV",
   "description": "Stream thousands of free live TV channels worldwide in your browser with HLS playback, Picture-in-Picture, favorites, and D-pad support.",
   "start_url": "/",

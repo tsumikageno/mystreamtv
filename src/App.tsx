@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   CustomPlaylist,
   IptvCatalog,
@@ -36,12 +36,12 @@ import { ErrorScreen } from './components/ErrorScreen';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-import { HomeView } from './components/views/HomeView';
-import { LiveTvView } from './components/views/LiveTvView';
-import { FavoritesView } from './components/views/FavoritesView';
-import { SettingsView } from './components/views/SettingsView';
-import { AboutView } from './components/views/AboutView';
-import { VideoPlayerOverlay } from './components/VideoPlayerOverlay';
+const HomeView = lazy(() => import('./components/views/HomeView').then((module) => ({ default: module.HomeView })));
+const LiveTvView = lazy(() => import('./components/views/LiveTvView').then((module) => ({ default: module.LiveTvView })));
+const FavoritesView = lazy(() => import('./components/views/FavoritesView').then((module) => ({ default: module.FavoritesView })));
+const SettingsView = lazy(() => import('./components/views/SettingsView').then((module) => ({ default: module.SettingsView })));
+const AboutView = lazy(() => import('./components/views/AboutView').then((module) => ({ default: module.AboutView })));
+const VideoPlayerOverlay = lazy(() => import('./components/VideoPlayerOverlay').then((module) => ({ default: module.VideoPlayerOverlay })));
 import { ToastProvider } from './components/ToastProvider';
 
 const PAGE_SIZE = 48;
@@ -596,6 +596,7 @@ export default function App() {
             activeChannel && playerMode === 'mini' ? 'pb-52 sm:pb-44' : 'pb-8'
           }`}
         >
+          <Suspense fallback={<div className="min-h-48 flex items-center justify-center text-sm text-[#A1A1AA]" role="status">Loading view…</div>}>
           {activeSection === 'home' && (
             <HomeView
               featured={featuredChannel}
@@ -692,6 +693,7 @@ export default function App() {
               }}
             />
           )}
+          </Suspense>
         </main>
         <MobileBottomNav
           activeSection={activeSection}
@@ -704,6 +706,7 @@ export default function App() {
       </div>
 
       {activeChannel && (
+        <Suspense fallback={<div className="fixed inset-0 z-50 flex items-center justify-center bg-black text-sm text-[#A1A1AA]" role="status">Preparing player…</div>}>
         <VideoPlayerOverlay
           channel={activeChannel}
           mode={playerMode}
@@ -730,6 +733,7 @@ export default function App() {
             setPlayerMode('full');
           }}
         />
+        </Suspense>
       )}
       </div>
     </ToastProvider>

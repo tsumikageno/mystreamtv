@@ -739,7 +739,6 @@ export default function App() {
               totalCountries={catalog.countries.length}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
-          onToggleDismissed={handleToggleDismissed}
               onOpenLive={handleOpenLive}
               onOpenFavorites={() => setActiveSection('favorites')}
               hasActiveSearchOrFilter={hasActiveSearchOrFilter}
@@ -853,6 +852,7 @@ export default function App() {
           canSwitchPrev={activeQueue.length > 1}
           canSwitchNext={activeQueue.length > 1}
           onToggleFavorite={handleToggleFavorite}
+          onToggleDismissed={handleToggleDismissed}
           onPrevChannel={handlePrevChannel}
           onNextChannel={handleNextChannel}
           onOpenProxySettings={handleOpenProxySettings}

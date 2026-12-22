@@ -588,7 +588,6 @@ export default function App() {
             }
           }}
           countries={catalog.countries}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
         <main

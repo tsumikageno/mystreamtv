@@ -205,7 +205,7 @@ export const TopBar: React.FC<TopBarProps> = ({
                       onSwitchProfile(profile.id);
                       setMobileProfileOpen(false);
                     }}
-                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                    className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
                       profile.id === activeProfileId
                         ? 'bg-[#06B6D4]/15 text-[#22D3EE]'
                         : 'text-white hover:bg-[#1A1A1A]'
@@ -224,7 +224,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             value={activeProfileId}
             onChange={(event) => onSwitchProfile(event.target.value)}
             aria-label="Switch household profile"
-            className="hidden lg:block lg:max-w-[112px] h-10 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="hidden lg:block lg:max-w-[112px] h-11 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>

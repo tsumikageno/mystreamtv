@@ -35,6 +35,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { ErrorScreen } from './components/ErrorScreen';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { HomeView } from './components/views/HomeView';
 import { LiveTvView } from './components/views/LiveTvView';
 import { FavoritesView } from './components/views/FavoritesView';
@@ -693,6 +694,14 @@ export default function App() {
             />
           )}
         </main>
+        <MobileBottomNav
+          activeSection={activeSection}
+          onSelectSection={(section) => {
+            setActiveSection(section);
+            scrollMainToTop();
+          }}
+          onOpenMore={() => setMobileMenuOpen(true)}
+        />
       </div>
 
       {activeChannel && (

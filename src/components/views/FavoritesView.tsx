@@ -52,8 +52,9 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             onClick={handleExportM3u}
             data-testid="btn-export-favorites-m3u"
             data-tv-focusable="true"
+            aria-label="Export favorites as M3U"
             title="Export your visible favorites as an .m3u playlist (raw stream URLs)"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 p-2 sm:px-4 sm:py-2 rounded-xl bg-[#111111] border border-[#262626] hover:bg-[#1A1A1A] hover:border-[#06B6D4]/50 text-sm font-medium text-[#FFFFFF] transition-colors cursor-pointer self-start sm:self-auto whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             {exportedCount !== null ? (
               <>
@@ -65,7 +66,7 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
             ) : (
               <>
                 <Download className="w-4 h-4 text-[#22D3EE]" aria-hidden="true" />
-                Export .m3u
+                <span className="hidden sm:inline">Export .m3u</span>
               </>
             )}
           </button>

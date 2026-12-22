@@ -708,6 +708,7 @@ export default function App() {
           channel={activeChannel}
           mode={playerMode}
           autoPlay={settings.autoPlay}
+          captionsEnabled={settings.captionsEnabled}
           autoAdvanceOnError={settings.autoAdvanceOnError}
           canAutoAdvanceNext={activeQueueIndex >= 0 && activeQueueIndex < activeQueue.length - 1}
           onAutoNextChannel={handleAutoNextChannel}

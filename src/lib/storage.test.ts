@@ -9,17 +9,20 @@ import {
   saveHouseholdProfiles,
   MAX_RECENT_CHANNELS,
   loadCustomPlaylists,
+  loadDismissedChannels,
   loadFavorites,
   loadRecent,
   loadSettings,
   loadSidebarCollapsed,
   recordRecentId,
   saveCustomPlaylists,
+  saveDismissedChannels,
   saveFavorites,
   saveRecent,
   saveSettings,
   saveSidebarCollapsed,
   toggleFavoriteId,
+  toggleDismissedChannel,
   type StorageAdapter,
 } from './storage';
 
@@ -167,4 +170,19 @@ test('household profiles migrate legacy data and persist independently', () => {
   assert.equal(loadActiveProfileId(loaded, store), second.id);
   assert.deepEqual(loaded[1].favorites, []);
   assert.deepEqual(loaded[1].customPlaylists, []);
+});
+
+
+test('dismissed channels persist and can be restored', () => {
+  const store = createMemoryStorage();
+  assert.deepEqual(loadDismissedChannels(store), []);
+
+  let dismissed = toggleDismissedChannel([], 'opa-cr');
+  dismissed = toggleDismissedChannel(dismissed, 'another-channel');
+  saveDismissedChannels(dismissed, store);
+  assert.deepEqual(loadDismissedChannels(store), ['another-channel', 'opa-cr']);
+
+  dismissed = toggleDismissedChannel(dismissed, 'opa-cr');
+  saveDismissedChannels(dismissed, store);
+  assert.deepEqual(loadDismissedChannels(store), ['another-channel']);
 });

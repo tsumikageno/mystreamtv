@@ -1,0 +1,4 @@
+[build]
+  # Netlify is preview-only; Vercel handles production deployments.
+  # Netlify skips the production context and continues for Deploy Previews.
+  ignore = "if [ \"$CONTEXT\" = \"production\" ]; then echo 'Skipping Netlify production build; Vercel handles production.'; exit 0; fi; exit 1"

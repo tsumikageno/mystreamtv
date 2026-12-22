@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Search, X, Globe, Users, Plus, Pencil, Trash2, Check } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Search, X, Globe, Users, Plus, Pencil, Trash2, Check, Tv, ChevronDown } from 'lucide-react';
 import type { HouseholdProfile, NavSection, RawCountry } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';
 import { Button } from './Button';
@@ -36,9 +36,29 @@ export const TopBar: React.FC<TopBarProps> = ({
 }) => {
   const [manageOpen, setManageOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false);
+  const mobileProfileRef = useRef<HTMLDivElement>(null);
   const [newProfileName, setNewProfileName] = useState('');
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [editingName, setEditingName] = useState('');
+  useEffect(() => {
+    if (!mobileProfileOpen) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (mobileProfileRef.current && !mobileProfileRef.current.contains(event.target as Node)) {
+        setMobileProfileOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileProfileOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [mobileProfileOpen]);
+
   const countryOptions = useMemo(
     () =>
       countries.map((country) => ({
@@ -154,13 +174,57 @@ export const TopBar: React.FC<TopBarProps> = ({
             />
           </div>
 
+          <div className="relative lg:hidden" ref={mobileProfileRef}>
+            <Button
+              type="button"
+              variant="secondary"
+              size="icon"
+              onClick={() => setMobileProfileOpen((open) => !open)}
+              aria-label="Switch household profile"
+              aria-haspopup="listbox"
+              aria-expanded={mobileProfileOpen}
+              title="Switch profile"
+              className="rounded-full"
+            >
+              <Tv className="h-4 w-4" aria-hidden="true" />
+              <ChevronDown className={`-mr-1 h-3 w-3 transition-transform ${mobileProfileOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </Button>
+            {mobileProfileOpen && (
+              <div
+                role="listbox"
+                aria-label="Household profiles"
+                className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-44 overflow-hidden rounded-xl border border-[#262626] bg-[#111111] p-1.5 shadow-2xl"
+              >
+                {profiles.map((profile) => (
+                  <button
+                    key={profile.id}
+                    type="button"
+                    role="option"
+                    aria-selected={profile.id === activeProfileId}
+                    onClick={() => {
+                      onSwitchProfile(profile.id);
+                      setMobileProfileOpen(false);
+                    }}
+                    className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors ${
+                      profile.id === activeProfileId
+                        ? 'bg-[#06B6D4]/15 text-[#22D3EE]'
+                        : 'text-white hover:bg-[#1A1A1A]'
+                    }`}
+                  >
+                    <span className="truncate">{profile.name}</span>
+                    {profile.id === activeProfileId && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
           <label htmlFor="active-profile" className="sr-only">Active profile</label>
           <select
             id="active-profile"
             value={activeProfileId}
             onChange={(event) => onSwitchProfile(event.target.value)}
             aria-label="Switch household profile"
-            className="w-[64px] min-w-0 max-w-[92px] sm:w-auto sm:max-w-[160px] lg:max-w-[112px] h-10 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="hidden lg:block lg:max-w-[112px] h-10 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>

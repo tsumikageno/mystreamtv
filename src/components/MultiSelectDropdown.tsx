@@ -147,7 +147,7 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
         } ${
           compact
             ? iconOnlyOnMobile
-              ? 'w-11 px-2 sm:w-auto sm:max-w-[210px] sm:px-3.5 text-xs sm:text-sm font-medium'
+              ? 'w-11 rounded-full px-2 sm:w-auto sm:max-w-[210px] sm:rounded-xl sm:px-3.5 text-xs sm:text-sm font-medium'
               : 'px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium max-w-[138px] sm:max-w-[210px]'
             : 'px-3.5 text-sm font-medium'
         }`}

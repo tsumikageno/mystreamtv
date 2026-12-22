@@ -15,6 +15,7 @@ import {
   Shield,
   SkipForward,
   Star,
+  ThumbsDown,
   Volume2,
   VolumeX,
   X,
@@ -40,6 +41,8 @@ interface VideoPlayerOverlayProps {
   canSwitchPrev: boolean;
   canSwitchNext: boolean;
   onToggleFavorite: (channelId: string) => void;
+  isDismissed: boolean;
+  onToggleDismissed: (channelId: string) => void;
   onPrevChannel: () => void;
   onNextChannel: () => void;
   onOpenProxySettings: () => void;
@@ -63,6 +66,8 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   canSwitchPrev,
   canSwitchNext,
   onToggleFavorite,
+  isDismissed,
+  onToggleDismissed,
   onPrevChannel,
   onNextChannel,
   onOpenProxySettings,
@@ -862,6 +867,22 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 aria-hidden="true"
               />
               <span className="hidden sm:inline">{isFavorite ? 'Favorited' : 'Favorite'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onToggleDismissed(channel.id)}
+              aria-label={isDismissed ? `Restore ${channel.name} to recommendations` : `Not interested in ${channel.name}`}
+              aria-pressed={isDismissed}
+              title={isDismissed ? 'Restore recommendation' : 'Not interested'}
+              className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+                isDismissed
+                  ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
+                  : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
+              }`}
+            >
+              <ThumbsDown className="w-4 h-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{isDismissed ? 'Dismissed' : 'Not interested'}</span>
             </button>
 
             <button

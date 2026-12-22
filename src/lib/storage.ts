@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   customPlaylists: 'mystreamtv:customPlaylists',
   profiles: 'mystreamtv:profiles',
   activeProfileId: 'mystreamtv:activeProfileId',
+  dismissedChannels: 'mystreamtv:dismissedChannels',
 } as const;
 
 export const MAX_RECENT_CHANNELS = 24;
@@ -350,4 +351,29 @@ export function saveActiveProfileId(
   } catch {
     // Ignore storage errors; profile data remains available in memory.
   }
+}
+
+
+export function loadDismissedChannels(
+  adapter: StorageAdapter | null = getDefaultStorage()
+): string[] {
+  return Array.from(new Set(readJsonArray(STORAGE_KEYS.dismissedChannels, adapter)));
+}
+
+export function saveDismissedChannels(
+  ids: string[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  if (!adapter) return;
+  try {
+    adapter.setItem(STORAGE_KEYS.dismissedChannels, JSON.stringify(Array.from(new Set(ids))));
+  } catch {
+    // Ignore storage quota errors.
+  }
+}
+
+export function toggleDismissedChannel(ids: string[], channelId: string): string[] {
+  return ids.includes(channelId)
+    ? ids.filter((id) => id !== channelId)
+    : [channelId, ...ids];
 }

@@ -21,6 +21,7 @@ import {
   createHouseholdProfile,
   loadActiveProfileId,
   loadCustomPlaylists,
+  loadDismissedChannels,
   loadFavorites,
   loadHouseholdProfiles,
   loadRecent,
@@ -29,12 +30,14 @@ import {
   recordRecentId,
   saveActiveProfileId,
   saveCustomPlaylists,
+  saveDismissedChannels,
   saveFavorites,
   saveHouseholdProfiles,
   saveRecent,
   saveSettings,
   saveSidebarCollapsed,
   toggleFavoriteId,
+  toggleDismissedChannel,
 } from './lib/storage';
 import type { CurrentAppState } from './lib/backup';
 import { useDpadNavigation } from './hooks/useDpadNavigation';
@@ -82,8 +85,10 @@ export default function App() {
   const initialProfile = profiles.find((profile) => profile.id === activeProfileId) ?? profiles[0];
   const [settings, setSettings] = useState<UserSettings>(() => initialProfile?.settings ?? loadSettings());
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() => initialProfile?.favorites ?? loadFavorites());
+  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(
+    () => initialProfile?.dismissedChannelIds ?? loadDismissedChannels()
+  );
   const [recentIds, setRecentIds] = useState<string[]>(() => initialProfile?.recent ?? loadRecent());
-  const [dismissedChannelIds, setDismissedChannelIds] = useState<string[]>(() => initialProfile?.dismissedChannelIds ?? []);
   const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
     initialProfile?.customPlaylists ?? loadCustomPlaylists()
   );
@@ -171,6 +176,15 @@ export default function App() {
   ]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+  const dismissedChannelSet = useMemo(() => new Set(dismissedChannelIds), [dismissedChannelIds]);
+
+  const handleToggleDismissed = useCallback((channelId: string) => {
+    setDismissedChannelIds((prev) => {
+      const next = toggleDismissedChannel(prev, channelId);
+      saveDismissedChannels(next);
+      return next;
+    });
+  }, []);
 
   const handleSwitchProfile = useCallback((profileId: string) => {
     const profile = profiles.find((item) => item.id === profileId);
@@ -576,16 +590,16 @@ export default function App() {
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
-    return pickFeaturedChannel(sortChannelsForHome(recommendationCandidates), recentIds, favoriteIds);
-  }, [catalog, recommendationCandidates, recentIds, favoriteIds]);
+    return pickFeaturedChannel(sortChannelsForHome(discoverableChannels.filter((channel) => !dismissedChannelSet.has(channel.id))), recentIds, favoriteIds);
+  }, [catalog, discoverableChannels, recentIds, favoriteIds, dismissedChannelSet]);
 
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
-    return sortChannelsForHome(filterChannels(recommendationCandidates, {
+    return sortChannelsForHome(filterChannels(discoverableChannels.filter((channel) => !dismissedChannelSet.has(channel.id)), {
       countries: settings.defaultCountries,
       languages: settings.defaultLanguages,
     }));
-  }, [catalog, recommendationCandidates, settings.defaultCountries, settings.defaultLanguages]);
+  }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages, dismissedChannelSet]);
 
   const activeFilterSummary = useMemo(() => {
     const parts: string[] = [];
@@ -856,10 +870,12 @@ export default function App() {
           proxyEnabled={settings.proxyEnabled}
           proxyBaseUrl={settings.proxyBaseUrl}
           isFavorite={favoriteSet.has(activeChannel.id)}
+          isDismissed={dismissedChannelSet.has(activeChannel.id)}
           onPlaybackStateChange={setIsPlaybackPlaying}
           canSwitchPrev={activeQueue.length > 1}
           canSwitchNext={activeQueue.length > 1}
           onToggleFavorite={handleToggleFavorite}
+          onToggleDismissed={handleToggleDismissed}
           onPrevChannel={handlePrevChannel}
           onNextChannel={handleNextChannel}
           onOpenProxySettings={handleOpenProxySettings}

@@ -14,6 +14,7 @@ import {
   formatLanguageCode,
   loadIptvCatalog,
   pickFeaturedChannel,
+  sortChannelsForHome,
 } from './lib/iptvData';
 import {
   loadCustomPlaylists,
@@ -460,15 +461,15 @@ export default function App() {
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
-    return pickFeaturedChannel(discoverableChannels, recentIds, favoriteIds);
+    return pickFeaturedChannel(sortChannelsForHome(discoverableChannels), recentIds, favoriteIds);
   }, [catalog, discoverableChannels, recentIds, favoriteIds]);
 
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(discoverableChannels, {
+    return sortChannelsForHome(filterChannels(discoverableChannels, {
       countries: settings.defaultCountries,
       languages: settings.defaultLanguages,
-    });
+    }));
   }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages]);
 
   const activeFilterSummary = useMemo(() => {

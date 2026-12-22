@@ -107,6 +107,18 @@ export interface PlayableChannel {
   network: string | null;
 }
 
+export interface HouseholdProfile {
+  id: string;
+  name: string;
+  color: string;
+  favorites: string[];
+  recent: string[];
+  settings: UserSettings;
+  customPlaylists: CustomPlaylist[];
+  createdAt: number;
+  updatedAt: number;
+}
+
 export interface CustomPlaylist {
   id: string;
   name: string;

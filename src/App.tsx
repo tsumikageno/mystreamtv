@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type {
   CustomPlaylist,
   IptvCatalog,
+  HouseholdProfile,
   LoadProgress,
   NavSection,
   PlayableChannel,
@@ -17,14 +18,19 @@ import {
   sortChannelsForHome,
 } from './lib/iptvData';
 import {
+  createHouseholdProfile,
+  loadActiveProfileId,
   loadCustomPlaylists,
   loadFavorites,
+  loadHouseholdProfiles,
   loadRecent,
   loadSettings,
   loadSidebarCollapsed,
   recordRecentId,
+  saveActiveProfileId,
   saveCustomPlaylists,
   saveFavorites,
+  saveHouseholdProfiles,
   saveRecent,
   saveSettings,
   saveSidebarCollapsed,
@@ -71,11 +77,14 @@ export default function App() {
     percent: 4,
   });
 
-  const [settings, setSettings] = useState<UserSettings>(() => loadSettings());
-  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => loadFavorites());
-  const [recentIds, setRecentIds] = useState<string[]>(() => loadRecent());
+  const [profiles, setProfiles] = useState<HouseholdProfile[]>(() => loadHouseholdProfiles());
+  const [activeProfileId, setActiveProfileId] = useState(() => loadActiveProfileId(profiles));
+  const initialProfile = profiles.find((profile) => profile.id === activeProfileId) ?? profiles[0];
+  const [settings, setSettings] = useState<UserSettings>(() => initialProfile?.settings ?? loadSettings());
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() => initialProfile?.favorites ?? loadFavorites());
+  const [recentIds, setRecentIds] = useState<string[]>(() => initialProfile?.recent ?? loadRecent());
   const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
-    loadCustomPlaylists()
+    initialProfile?.customPlaylists ?? loadCustomPlaylists()
   );
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(() =>
     loadSidebarCollapsed()
@@ -127,6 +136,26 @@ export default function App() {
     void fetchCatalog(false);
   }, [fetchCatalog]);
 
+  useEffect(() => {
+    const activeProfile = profiles.find((profile) => profile.id === activeProfileId);
+    if (!activeProfile) return;
+    saveActiveProfileId(activeProfileId);
+    if (
+      activeProfile.settings === settings &&
+      activeProfile.favorites === favoriteIds &&
+      activeProfile.recent === recentIds &&
+      activeProfile.customPlaylists === customPlaylists
+    ) return;
+    const nextProfiles = profiles.map((profile) =>
+      profile.id === activeProfileId
+        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, customPlaylists, updatedAt: Date.now() }
+        : profile
+    );
+    if (saveHouseholdProfiles(nextProfiles).ok) setProfiles(nextProfiles);
+  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, customPlaylists]);
+
+
+
   // Reset pagination whenever filters change
   useEffect(() => {
     setVisibleCount(PAGE_SIZE);
@@ -140,6 +169,73 @@ export default function App() {
   ]);
 
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
+  const handleSwitchProfile = useCallback((profileId: string) => {
+    const profile = profiles.find((item) => item.id === profileId);
+    if (!profile || profile.id === activeProfileId) return;
+    setActiveProfileId(profile.id);
+    saveActiveProfileId(profile.id);
+    setSettings(profile.settings);
+    setFavoriteIds(profile.favorites);
+    setRecentIds(profile.recent);
+    setCustomPlaylists(profile.customPlaylists);
+    setSelectedCountries(profile.settings.defaultCountries);
+    setSearchQuery('');
+    setSelectedCategory('all');
+    setActiveSection('home');
+    setActiveChannelId(null);
+    setPlayerMode('full');
+    setIsPlaybackPlaying(false);
+  }, [profiles, activeProfileId]);
+
+  const handleCreateProfile = useCallback((name: string) => {
+    if (profiles.length >= 12) return;
+    const profile = createHouseholdProfile(name);
+    const next = [...profiles, profile];
+    if (!saveHouseholdProfiles(next).ok) return;
+    setProfiles(next);
+    setActiveProfileId(profile.id);
+    saveActiveProfileId(profile.id);
+    setSettings(profile.settings);
+    setFavoriteIds([]);
+    setRecentIds([]);
+    setCustomPlaylists([]);
+    setSelectedCountries([]);
+    setSearchQuery('');
+    setSelectedCategory('all');
+    setActiveSection('home');
+  }, [profiles]);
+
+  const handleRenameProfile = useCallback((profileId: string, name: string) => {
+    const cleanName = name.trim().slice(0, 32);
+    if (!cleanName) return;
+    setProfiles((prev) => {
+      const next = prev.map((profile) =>
+        profile.id === profileId ? { ...profile, name: cleanName, updatedAt: Date.now() } : profile
+      );
+      saveHouseholdProfiles(next);
+      return next;
+    });
+  }, []);
+
+  const handleDeleteProfile = useCallback((profileId: string) => {
+    if (profiles.length <= 1) return;
+    const next = profiles.filter((profile) => profile.id !== profileId);
+    if (!saveHouseholdProfiles(next).ok) return;
+    setProfiles(next);
+    if (profileId === activeProfileId) {
+      const fallback = next[0];
+      setActiveProfileId(fallback.id);
+      saveActiveProfileId(fallback.id);
+      setSettings(fallback.settings);
+      setFavoriteIds(fallback.favorites);
+      setRecentIds(fallback.recent);
+      setCustomPlaylists(fallback.customPlaylists);
+      setSelectedCountries(fallback.settings.defaultCountries);
+      setActiveSection('home');
+      setActiveChannelId(null);
+    }
+  }, [profiles, activeProfileId]);
 
   const handleToggleCollapse = useCallback(() => {
     setSidebarCollapsed((prev) => {
@@ -586,6 +682,12 @@ export default function App() {
 
       <div className="flex-1 min-w-0 h-full flex flex-col overflow-hidden">
         <TopBar
+          profiles={profiles}
+          activeProfileId={activeProfileId}
+          onSwitchProfile={handleSwitchProfile}
+          onCreateProfile={handleCreateProfile}
+          onRenameProfile={handleRenameProfile}
+          onDeleteProfile={handleDeleteProfile}
           activeSection={activeSection}
           searchQuery={searchQuery}
           onSearchChange={(value) => {

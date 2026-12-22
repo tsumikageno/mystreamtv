@@ -16,6 +16,7 @@ export interface MyStreamTvBackup {
   settings: UserSettings;
   favorites: string[];
   recent: string[];
+  dismissedChannelIds: string[];
   sidebarCollapsed: boolean;
   customPlaylists: CustomPlaylist[];
 }
@@ -24,6 +25,7 @@ export interface CurrentAppState {
   settings: UserSettings;
   favorites: string[];
   recent: string[];
+  dismissedChannelIds: string[];
   sidebarCollapsed: boolean;
   customPlaylists: CustomPlaylist[];
 }
@@ -133,6 +135,7 @@ export function buildSettingsBackup(
     settings: sanitizeSettings(state.settings),
     favorites: sanitizeStringArray(state.favorites),
     recent: sanitizeStringArray(state.recent).slice(0, MAX_RECENT_CHANNELS),
+    dismissedChannelIds: sanitizeStringArray(state.dismissedChannelIds),
     sidebarCollapsed: Boolean(state.sidebarCollapsed),
     customPlaylists: sanitizeCustomPlaylists(state.customPlaylists),
   };
@@ -183,6 +186,7 @@ export function parseSettingsBackup(
     'settings' in obj ||
     'favorites' in obj ||
     'recent' in obj ||
+    'dismissedChannelIds' in obj ||
     'customPlaylists' in obj ||
     'sidebarCollapsed' in obj;
 
@@ -206,6 +210,7 @@ export function parseSettingsBackup(
     settings: sanitizeSettings(obj.settings),
     favorites: sanitizeStringArray(obj.favorites),
     recent: sanitizeStringArray(obj.recent).slice(0, MAX_RECENT_CHANNELS),
+    dismissedChannelIds: sanitizeStringArray(obj.dismissedChannelIds),
     sidebarCollapsed: typeof obj.sidebarCollapsed === 'boolean' ? obj.sidebarCollapsed : false,
     customPlaylists: sanitizeCustomPlaylists(obj.customPlaylists),
   };
@@ -241,6 +246,7 @@ export function mergeSettingsBackup(
     settings: { ...current.settings, ...incoming.settings },
     favorites: mergedFavorites,
     recent: mergedRecent,
+    dismissedChannelIds: sanitizeStringArray([...incoming.dismissedChannelIds, ...current.dismissedChannelIds]),
     sidebarCollapsed: incoming.sidebarCollapsed,
     customPlaylists: Array.from(byKey.values()),
   };

@@ -505,7 +505,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       onTouchStart={isMini ? undefined : scheduleHideControls}
       className={
         isMini
-          ? 'fixed bottom-4 right-4 z-40 w-[290px] sm:w-[344px] aspect-video rounded-2xl bg-[#111111] border border-[#262626] shadow-2xl overflow-hidden select-none group'
+          ? 'fixed bottom-20 sm:bottom-4 right-4 z-40 w-[290px] sm:w-[344px] aspect-video rounded-2xl bg-[#111111] border border-[#262626] shadow-2xl overflow-hidden select-none group'
           : 'fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none'
       }
     >

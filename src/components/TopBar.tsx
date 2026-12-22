@@ -11,7 +11,6 @@ interface TopBarProps {
   selectedCountries: string[];
   onCountriesChange: (codes: string[]) => void;
   countries: RawCountry[];
-  onOpenMobileMenu: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -21,7 +20,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   selectedCountries,
   onCountriesChange,
   countries,
-  onOpenMobileMenu,
 }) => {
   const countryOptions = useMemo(
     () =>

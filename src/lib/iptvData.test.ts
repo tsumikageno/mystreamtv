@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  sortChannelsForHome,
   classifyPlaybackError,
   filterChannels,
   formatAvailabilityDate,
@@ -23,6 +24,10 @@ const baseInput = {
     { code: 'GB', name: 'United Kingdom', languages: ['eng'], flag: '🇬🇧' },
   ],
   blocklist: [{ channel: 'blocked.us', reason: 'dmca' }],
+  feeds: [
+    { id: 'alpha.us-main', channel: 'alpha.us', name: 'Main', languages: ['eng'] },
+    { id: 'beta.jp-main', channel: 'beta.jp', name: 'Main', languages: ['jpn'] },
+  ],
   channels: [
     {
       id: 'alpha.us',
@@ -60,11 +65,13 @@ const baseInput = {
   streams: [
     {
       channel: 'alpha.us',
+      feed: 'alpha.us-main',
       url: 'http://example.com/alpha-low.m3u8',
       quality: '480p',
     },
     {
       channel: 'alpha.us',
+      feed: 'alpha.us-main',
       url: 'https://example.com/alpha-hd.m3u8',
       quality: '1080p',
     },
@@ -80,6 +87,7 @@ const baseInput = {
     },
     {
       channel: 'beta.jp',
+      feed: 'beta.jp-main',
       url: 'https://example.com/beta.m3u8',
       quality: '720p',
     },
@@ -137,6 +145,7 @@ test('joinIptvCatalog deduplicates streams, prioritizes HTTPS & quality, and pre
   assert.equal(alpha.logoUrl, 'https://cdn.example.com/alpha.png');
   assert.equal(alpha.countryName, 'United States');
   assert.deepEqual(alpha.categoryNames, ['News']);
+  assert.deepEqual(alpha.feedLanguages, ['eng']);
 });
 
 test('filterChannels filters by search, country, category, and language (single & multi)', () => {
@@ -158,6 +167,15 @@ test('filterChannels filters by search, country, category, and language (single 
     1
   );
   assert.equal(filterChannels(catalog.channels, { search: 'nonexistent' }).length, 0);
+});
+
+test('sortChannelsForHome prioritizes English feeds without penalizing country', () => {
+  const catalog = joinIptvCatalog(baseInput);
+  const ranked = sortChannelsForHome([...catalog.channels].reverse());
+  assert.equal(ranked[0].id, 'alpha.us');
+  assert.deepEqual(catalog.channelById.get('beta.jp')?.feedLanguages, ['jpn']);
+  const bull = { ...catalog.channelById.get('beta.jp')!, id: 'bull.se', name: 'BULL', countryCode: 'SE', countryName: 'Sweden', feedLanguages: ['eng'] };
+  assert.equal(sortChannelsForHome([...catalog.channels, bull])[0].id, 'bull.se');
 });
 
 test('getChannelInitials produces concise uppercase badges', () => {

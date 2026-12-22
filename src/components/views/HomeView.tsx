@@ -62,8 +62,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive()}
+            aria-label="View all in Live TV"
+            title="View all in Live TV"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">View all in Live TV</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -273,8 +275,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive('all')}
+            aria-label="View all channels"
+            title="View all channels"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">All Channels</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -311,8 +315,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive('all')}
+            aria-label="Open full guide"
+            title="Open full guide"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
 <span className="hidden sm:inline">Full Guide</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />

@@ -532,7 +532,7 @@ export async function loadIptvCatalog(
     return inflightPromise;
   }
 
-  const totalSteps = 8;
+  const totalSteps = 7;
 
   const task = (async (): Promise<IptvCatalog> => {
     try {

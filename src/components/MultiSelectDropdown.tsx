@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Button } from './Button';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 
 export interface MultiSelectOption {
@@ -20,6 +21,7 @@ interface MultiSelectDropdownProps {
   leadingIcon?: React.ReactNode;
   align?: 'left' | 'right';
   compact?: boolean;
+  iconOnlyOnMobile?: boolean;
   showChips?: boolean;
   triggerTestId?: string;
 }
@@ -36,6 +38,7 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
   leadingIcon,
   align = 'left',
   compact = false,
+  iconOnlyOnMobile = false,
   showChips = false,
   triggerTestId,
 }) => {
@@ -128,7 +131,7 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
 
   return (
     <div ref={containerRef} className={`relative ${compact ? 'shrink-0' : 'w-full sm:w-[280px]'}`}>
-      <button
+      <Button
         id={id}
         type="button"
         aria-label={label}
@@ -137,23 +140,27 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
         data-testid={triggerTestId}
         data-tv-focusable="true"
         onClick={() => setOpen((prev) => !prev)}
-        className={`h-11 w-full rounded-xl bg-[#1A1A1A] border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+        className={`h-11 w-full rounded-xl border text-left flex items-center justify-between gap-2 transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400 ${
           selectedValues.length > 0
             ? 'border-[#06B6D4]/50 text-[#FFFFFF]'
             : 'border-[#262626] text-[#FFFFFF] hover:border-[#3A3A3A]'
         } ${
           compact
-            ? 'px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium max-w-[138px] sm:max-w-[210px]'
+            ? iconOnlyOnMobile
+              ? 'w-11 rounded-full px-2 sm:w-auto sm:max-w-[210px] sm:rounded-xl sm:px-3.5 text-xs sm:text-sm font-medium'
+              : 'px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium max-w-[138px] sm:max-w-[210px]'
             : 'px-3.5 text-sm font-medium'
         }`}
+        variant="secondary"
+        size="md"
       >
         <span className="flex items-center gap-2 min-w-0">
           {leadingIcon && (
-            <span className="text-[#A1A1AA] shrink-0 hidden sm:inline-flex" aria-hidden="true">
+            <span className={`text-[#A1A1AA] shrink-0 ${iconOnlyOnMobile ? 'inline-flex sm:hidden' : 'hidden sm:inline-flex'}`} aria-hidden="true">
               {leadingIcon}
             </span>
           )}
-          <span className="truncate">{summaryText}</span>
+          <span className={iconOnlyOnMobile ? "hidden sm:inline truncate" : "truncate"}>{summaryText}</span>
         </span>
         <ChevronDown
           className={`w-4 h-4 text-[#A1A1AA] shrink-0 transition-transform ${
@@ -161,7 +168,7 @@ export const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
           }`}
           aria-hidden="true"
         />
-      </button>
+      </Button>
 
       {open && (
         <div

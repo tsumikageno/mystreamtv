@@ -22,6 +22,13 @@ export interface RawStream {
   referrer?: string | null;
 }
 
+export interface RawFeed {
+  id: string;
+  channel: string;
+  name?: string;
+  languages?: string[];
+}
+
 export interface RawLogo {
   channel: string;
   feed?: string | null;
@@ -84,6 +91,7 @@ export interface PlayableChannel {
   countryName: string;
   countryFlag: string;
   languages: string[];
+  feedLanguages: string[];
   categories: string[];
   categoryNames: string[];
   logoUrl: string | null;

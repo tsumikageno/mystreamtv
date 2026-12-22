@@ -834,7 +834,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                   id="stream-switcher"
                   value={streamIndex}
                   onChange={(e) => setStreamIndex(Number(e.target.value))}
-                  className="h-10 px-3 rounded-xl bg-[#111111]/90 border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] cursor-pointer max-w-[180px]"
+                  className="h-11 px-3 rounded-xl bg-[#111111]/90 border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] cursor-pointer max-w-[180px]"
                 >
                   {channel.streams.map((s, idx) => (
                     <option key={s.url} value={idx}>
@@ -856,7 +856,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                   : `Add ${channel.name} to favorites`
               }
               aria-pressed={isFavorite}
-              className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                 isFavorite
                   ? 'bg-[#06B6D4]/20 border-[#06B6D4]/50 text-[#22D3EE]'
                   : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
@@ -875,7 +875,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               aria-label={isDismissed ? `Restore ${channel.name} to recommendations` : `Not interested in ${channel.name}`}
               aria-pressed={isDismissed}
               title={isDismissed ? 'Restore recommendation' : 'Not interested'}
-              className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 h-11 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                 isDismissed
                   ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
                   : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
@@ -926,7 +926,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onPrevChannel}
                 disabled={!canSwitchPrev}
-                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0"
                 aria-label="Previous channel"
               >
                 <ChevronUp className="w-5 h-5" aria-hidden="true" />
@@ -935,7 +935,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onNextChannel}
                 disabled={!canSwitchNext}
-                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0"
                 aria-label="Next channel"
               >
                 <ChevronDown className="w-5 h-5" aria-hidden="true" />

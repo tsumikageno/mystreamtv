@@ -65,7 +65,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             data-tv-focusable="true"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            View all in Live TV
+<span className="hidden sm:inline">View all in Live TV</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -241,10 +241,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={onOpenFavorites}
-              data-tv-focusable="true"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+              aria-label="See all favorites" title="See all favorites" data-tv-focusable="true"
+              className="inline-flex min-h-10 min-w-10 justify-center rounded-lg items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
             >
-              See all
+  <span className="hidden sm:inline">See all</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
@@ -276,7 +276,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             data-tv-focusable="true"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            All Channels
+<span className="hidden sm:inline">All Channels</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -314,7 +314,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
             data-tv-focusable="true"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            Full Guide
+<span className="hidden sm:inline">Full Guide</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

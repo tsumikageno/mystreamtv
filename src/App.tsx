@@ -36,13 +36,26 @@ import { ErrorScreen } from './components/ErrorScreen';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
-const HomeView = lazy(() => import('./components/views/HomeView').then((module) => ({ default: module.HomeView })));
-const LiveTvView = lazy(() => import('./components/views/LiveTvView').then((module) => ({ default: module.LiveTvView })));
-const FavoritesView = lazy(() => import('./components/views/FavoritesView').then((module) => ({ default: module.FavoritesView })));
-const SettingsView = lazy(() => import('./components/views/SettingsView').then((module) => ({ default: module.SettingsView })));
-const AboutView = lazy(() => import('./components/views/AboutView').then((module) => ({ default: module.AboutView })));
-const VideoPlayerOverlay = lazy(() => import('./components/VideoPlayerOverlay').then((module) => ({ default: module.VideoPlayerOverlay })));
 import { ToastProvider } from './components/ToastProvider';
+
+const HomeView = lazy(() =>
+  import('./components/views/HomeView').then((module) => ({ default: module.HomeView }))
+);
+const LiveTvView = lazy(() =>
+  import('./components/views/LiveTvView').then((module) => ({ default: module.LiveTvView }))
+);
+const FavoritesView = lazy(() =>
+  import('./components/views/FavoritesView').then((module) => ({ default: module.FavoritesView }))
+);
+const SettingsView = lazy(() =>
+  import('./components/views/SettingsView').then((module) => ({ default: module.SettingsView }))
+);
+const AboutView = lazy(() =>
+  import('./components/views/AboutView').then((module) => ({ default: module.AboutView }))
+);
+const VideoPlayerOverlay = lazy(() =>
+  import('./components/VideoPlayerOverlay').then((module) => ({ default: module.VideoPlayerOverlay }))
+);
 
 const PAGE_SIZE = 48;
 

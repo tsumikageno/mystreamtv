@@ -4,6 +4,7 @@ import { useToast } from '../ToastProvider';
 import type {
   CatalogAvailabilitySummary,
   CustomPlaylist,
+  PlayableChannel,
   RawCountry,
   UserSettings,
 } from '../../types/iptv';
@@ -26,6 +27,8 @@ interface SettingsViewProps {
   recentCount: number;
   favoriteIds: string[];
   recentIds: string[];
+  dismissedChannels: PlayableChannel[];
+  onRestoreDismissedChannel: (channelId: string) => void;
   sidebarCollapsed: boolean;
   focusProxyNonce?: number;
   focusPlaylistsNonce?: number;
@@ -63,6 +66,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   recentCount,
   favoriteIds,
   recentIds,
+  dismissedChannels,
+  onRestoreDismissedChannel,
   sidebarCollapsed,
   focusProxyNonce = 0,
   focusPlaylistsNonce = 0,
@@ -471,6 +476,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         settings={settings}
         favorites={favoriteIds}
         recent={recentIds}
+        dismissedChannelIds={dismissedChannels.map((channel) => channel.id)}
         sidebarCollapsed={sidebarCollapsed}
         customPlaylists={customPlaylists}
         onApplyBackup={onApplyBackup}
@@ -591,6 +597,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             </button>
           )}
         </div>
+      </section>
+
+      {/* Recommendation blacklist */}
+      <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
+        <div className="px-6 py-4">
+          <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">Hidden Recommendations</h2>
+          <p className="mt-1 text-sm text-[#A1A1AA]">Channels you mark as Not Interested are removed from Home recommendations only. They remain available in Live TV and search.</p>
+        </div>
+        {dismissedChannels.length === 0 ? (
+          <p className="p-6 text-sm text-[#A1A1AA]">No hidden channels. Use the thumbs-down button on Featured Broadcast to hide a recommendation.</p>
+        ) : (
+          <ul className="divide-y divide-[#262626]">
+            {dismissedChannels.map((channel) => (
+              <li key={channel.id} className="p-4 sm:px-6 flex items-center justify-between gap-4">
+                <div className="min-w-0"><p className="text-sm font-semibold text-white truncate">{channel.name}</p><p className="text-xs text-[#A1A1AA]">{channel.countryName}</p></div>
+                <button type="button" onClick={() => onRestoreDismissedChannel(channel.id)} data-tv-focusable="true" className="shrink-0 px-4 py-2 rounded-lg border border-[#262626] bg-[#1A1A1A] hover:bg-[#262626] text-sm text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400">Restore</button>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {/* Keyboard & TV Remote Shortcuts */}

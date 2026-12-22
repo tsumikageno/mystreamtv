@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Play, Star, ListVideo, Heart, Grid2X2, Tv } from 'lucide-react';
+import { ArrowRight, Play, Star, ListVideo, Heart, Grid2X2, Tv, ThumbsDown } from 'lucide-react';
 import type { PlayableChannel, RawCategory } from '../../types/iptv';
 import { ChannelCard } from '../ChannelCard';
 import { ChannelLogo } from '../ChannelLogo';
@@ -17,6 +17,7 @@ interface HomeViewProps {
   totalCountries: number;
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
+  onDismissChannel: (channelId: string) => void;
   onOpenLive: (categoryId?: string) => void;
   onOpenFavorites: () => void;
   hasActiveSearchOrFilter: boolean;
@@ -37,6 +38,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   totalCountries,
   onPlay,
   onToggleFavorite,
+  onDismissChannel,
   onOpenLive,
   onOpenFavorites,
   hasActiveSearchOrFilter,
@@ -181,6 +183,16 @@ export const HomeView: React.FC<HomeViewProps> = ({
               >
                 <Play className="w-5 h-5 fill-current" aria-hidden="true" />
                 Watch Live
+              </button>
+              <button
+                type="button"
+                onClick={() => onDismissChannel(featured.id)}
+                aria-label={`Not interested in ${featured.name}`}
+                title="Not interested"
+                data-tv-focusable="true"
+                className="inline-flex items-center justify-center min-h-11 min-w-11 rounded-xl border border-[#262626] bg-[#1A1A1A] text-[#A1A1AA] hover:text-white hover:bg-[#262626] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+              >
+                <ThumbsDown className="w-4 h-4" aria-hidden="true" />
               </button>
               <button
                 type="button"

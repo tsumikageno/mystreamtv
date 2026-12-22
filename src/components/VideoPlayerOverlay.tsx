@@ -622,7 +622,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 <button
                   type="button"
                   onClick={() => void handleEnterNativePip()}
-                  className={`p-1.5 rounded-lg transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+                  className={`h-10 w-10 rounded-xl inline-flex items-center justify-center transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400 ${
                     isNativePip
                       ? 'bg-[#06B6D4]/25 text-[#22D3EE]'
                       : 'bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A]'
@@ -636,7 +636,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={onExpand}
-                className="p-1.5 rounded-lg bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="h-10 w-10 rounded-xl inline-flex items-center justify-center bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
                 aria-label="Expand player"
                 title="Expand player"
               >
@@ -645,7 +645,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 rounded-lg bg-black/60 text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-red-500/80 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="h-10 w-10 rounded-xl inline-flex items-center justify-center bg-black/60 text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-red-500/80 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
                 aria-label="Close Picture-in-Picture player"
                 title="Close player"
               >
@@ -661,7 +661,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={togglePlayPause}
                 disabled={Boolean(errorInfo)}
-                className="p-1.5 rounded-lg bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] transition-colors cursor-pointer disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="h-10 w-10 rounded-xl inline-flex items-center justify-center bg-[#06B6D4] hover:bg-[#22D3EE] text-[#000000] transition-colors cursor-pointer disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-cyan-400"
                 aria-label={isPlaying ? 'Pause mini player' : 'Play mini player'}
               >
                 {isPlaying ? (
@@ -673,7 +673,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={toggleMute}
-                className="p-1.5 rounded-lg bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+                className="h-10 w-10 rounded-xl inline-flex items-center justify-center bg-black/60 text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
                 aria-label={isMuted || volume === 0 ? 'Unmute mini player' : 'Mute mini player'}
               >
                 {isMuted || volume === 0 ? (
@@ -687,7 +687,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             <button
               type="button"
               onClick={onExpand}
-              className="px-2.5 py-1 rounded-lg bg-black/65 border border-[#262626] hover:border-[#06B6D4]/60 text-[11px] font-medium text-[#22D3EE] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
+              className="min-h-10 px-3 rounded-xl bg-black/65 border border-[#262626] hover:border-[#06B6D4]/60 text-xs font-medium text-[#22D3EE] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
             >
               Back to Player
             </button>
@@ -790,7 +790,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             <button
               type="button"
               onClick={handleExitFullView}
-              className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer shrink-0"
+              className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer shrink-0 inline-flex items-center justify-center"
               aria-label={errorInfo ? 'Back to channels' : 'Back to guide in Picture-in-Picture'}
               title={errorInfo ? 'Back to guide' : 'Back to guide (keeps playing in PiP)'}
             >
@@ -834,7 +834,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                   id="stream-switcher"
                   value={streamIndex}
                   onChange={(e) => setStreamIndex(Number(e.target.value))}
-                  className="h-10 px-3 rounded-xl bg-[#111111]/90 border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] cursor-pointer max-w-[180px]"
+                  className="h-11 px-3 rounded-xl bg-[#111111]/90 border border-[#262626] text-xs sm:text-sm font-medium text-[#FFFFFF] cursor-pointer max-w-[180px]"
                 >
                   {channel.streams.map((s, idx) => (
                     <option key={s.url} value={idx}>
@@ -856,7 +856,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                   : `Add ${channel.name} to favorites`
               }
               aria-pressed={isFavorite}
-              className={`inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center gap-2 h-11 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                 isFavorite
                   ? 'bg-[#06B6D4]/20 border-[#06B6D4]/50 text-[#22D3EE]'
                   : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
@@ -875,7 +875,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               aria-label={isDismissed ? `Restore ${channel.name} to recommendations` : `Not interested in ${channel.name}`}
               aria-pressed={isDismissed}
               title={isDismissed ? 'Restore recommendation' : 'Not interested'}
-              className={`inline-flex items-center justify-center gap-2 h-10 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-2 h-11 px-3.5 rounded-xl border text-sm font-medium transition-colors cursor-pointer ${
                 isDismissed
                   ? 'bg-rose-500/20 border-rose-400/50 text-rose-300'
                   : 'bg-[#111111]/90 border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A]'
@@ -888,7 +888,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             <button
               type="button"
               onClick={onClose}
-              className="h-10 w-10 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-[#1A1A1A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
+              className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#A1A1AA] hover:text-[#FFFFFF] hover:bg-[#1A1A1A] flex items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label="Close player"
               title="Stop and close player"
             >
@@ -906,7 +906,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       >
         <div className="flex flex-wrap items-center justify-between gap-4">
           {/* Left: Play/Pause, Prev/Next Channel, Volume */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <button
               type="button"
               onClick={togglePlayPause}
@@ -926,7 +926,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onPrevChannel}
                 disabled={!canSwitchPrev}
-                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0"
                 aria-label="Previous channel"
               >
                 <ChevronUp className="w-5 h-5" aria-hidden="true" />
@@ -935,7 +935,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
                 type="button"
                 onClick={onNextChannel}
                 disabled={!canSwitchNext}
-                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed"
+                className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center justify-center shrink-0"
                 aria-label="Next channel"
               >
                 <ChevronDown className="w-5 h-5" aria-hidden="true" />
@@ -946,7 +946,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
               <button
                 type="button"
                 onClick={toggleMute}
-                className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer"
+                className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
                 aria-label={isMuted || volume === 0 ? 'Unmute audio' : 'Mute audio'}
               >
                 {isMuted || volume === 0 ? (
@@ -1001,7 +1001,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
             <button
               type="button"
               onClick={() => void toggleFullscreen()}
-              className="p-2.5 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer"
+              className="h-11 w-11 rounded-xl bg-[#111111]/90 border border-[#262626] text-[#FFFFFF] hover:bg-[#1A1A1A] transition-colors cursor-pointer inline-flex items-center justify-center shrink-0"
               aria-label={isFullscreen ? 'Exit fullscreen' : 'Enter fullscreen'}
             >
               {isFullscreen ? (

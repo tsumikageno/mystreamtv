@@ -272,6 +272,7 @@ export function createHouseholdProfile(name: string, now = Date.now()): Househol
     recent: [],
     settings: { ...DEFAULT_SETTINGS, defaultCountries: [], defaultLanguages: [] },
     customPlaylists: [],
+    dismissedChannelIds: [],
     createdAt: now,
     updatedAt: now,
   };
@@ -294,7 +295,7 @@ export function loadHouseholdProfiles(
           Array.isArray((item as HouseholdProfile).recent) &&
           Array.isArray((item as HouseholdProfile).customPlaylists) &&
           Boolean((item as HouseholdProfile).settings)
-        );
+        ).map((profile) => ({ ...profile, dismissedChannelIds: Array.isArray(profile.dismissedChannelIds) ? profile.dismissedChannelIds.filter((id) => typeof id === 'string') : [] }));
         if (profiles.length) return profiles;
       }
     }

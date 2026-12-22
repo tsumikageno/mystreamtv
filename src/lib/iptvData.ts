@@ -664,33 +664,11 @@ export function sortCategoriesForFilterBar(categories: RawCategory[]): RawCatego
 
 export function pickFeaturedChannel(
   channels: PlayableChannel[],
-  recentIds: string[],
-  favoriteIds: string[]
+  _recentIds: string[],
+  _favoriteIds: string[]
 ): PlayableChannel | null {
-  if (channels.length === 0) return null;
-
-  // 1. Prefer most recently watched channel if it has HTTPS + logo
-  for (const id of recentIds) {
-    const match = channels.find((ch) => ch.id === id && ch.hasHttpsStream);
-    if (match) return match;
-  }
-
-  // 2. Otherwise prefer a favorite with HTTPS
-  for (const id of favoriteIds) {
-    const match = channels.find((ch) => ch.id === id && ch.hasHttpsStream);
-    if (match) return match;
-  }
-
-  // 3. Otherwise pick a well-known broadcast-style channel with logo, HTTPS, and news/documentary/movies/sports
-  const preferred = channels.find(
-    (ch) =>
-      ch.hasHttpsStream &&
-      ch.logoUrl &&
-      ch.streams.length >= 2 &&
-      (ch.categories.includes('news') ||
-        ch.categories.includes('documentary') ||
-        ch.categories.includes('sports') ||
-        ch.categories.includes('movies'))
-  );
-  return preferred || channels[0];
+  // The Home hero should introduce a recommended broadcast, not surprise
+  // first-time visitors with an unrelated recently watched channel.
+  // Continue Watching and Favorites already have their own dedicated rows.
+  return channels[0] ?? null;
 }

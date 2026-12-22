@@ -137,23 +137,22 @@ export default function App() {
   }, [fetchCatalog]);
 
   useEffect(() => {
+    const activeProfile = profiles.find((profile) => profile.id === activeProfileId);
+    if (!activeProfile) return;
+    saveActiveProfileId(activeProfileId);
+    if (
+      activeProfile.settings === settings &&
+      activeProfile.favorites === favoriteIds &&
+      activeProfile.recent === recentIds &&
+      activeProfile.customPlaylists === customPlaylists
+    ) return;
     const nextProfiles = profiles.map((profile) =>
       profile.id === activeProfileId
-        ? {
-            ...profile,
-            settings,
-            favorites: favoriteIds,
-            recent: recentIds,
-            customPlaylists,
-            updatedAt: Date.now(),
-          }
+        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, customPlaylists, updatedAt: Date.now() }
         : profile
     );
-    if (saveHouseholdProfiles(nextProfiles).ok) {
-      if (nextProfiles !== profiles) setProfiles(nextProfiles);
-    }
-    saveActiveProfileId(activeProfileId);
-  }, [activeProfileId, settings, favoriteIds, recentIds, customPlaylists]);
+    if (saveHouseholdProfiles(nextProfiles).ok) setProfiles(nextProfiles);
+  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, customPlaylists]);
 
 
 

@@ -60,9 +60,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             ? 'About'
             : 'Settings';
 
-  const searchInput = (
+  const renderSearchInput = (inputId: string) => (
     <>
-      <label htmlFor="channel-search" className="sr-only">
+      <label htmlFor={inputId} className="sr-only">
         Search channels by name
       </label>
       <Search
@@ -70,7 +70,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         aria-hidden={true}
       />
       <input
-        id="channel-search"
+        id={inputId}
         type="search"
         value={searchQuery}
         onChange={(event) => onSearchChange(event.target.value)}
@@ -105,7 +105,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </span>
 
         <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-2 sm:gap-3 lg:col-start-2 lg:w-full">
-          <div className="flex-1 min-w-0 max-w-2xl relative">{searchInput}</div>
+          <div className="flex-1 min-w-0 max-w-2xl relative">{renderSearchInput('channel-search')}</div>
           <MultiSelectDropdown
             id="country-filter"
             label="Filter by countries"
@@ -160,7 +160,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             value={activeProfileId}
             onChange={(event) => onSwitchProfile(event.target.value)}
             aria-label="Switch household profile"
-            className="max-w-[92px] sm:max-w-[160px] lg:max-w-[112px] h-10 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="w-[64px] min-w-0 max-w-[92px] sm:w-auto sm:max-w-[160px] lg:max-w-[112px] h-10 rounded-xl bg-[#1A1A1A] border border-[#262626] px-2 text-xs sm:text-sm text-white focus-visible:ring-2 focus-visible:ring-cyan-400"
           >
             {profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.name}</option>)}
           </select>
@@ -179,7 +179,7 @@ export const TopBar: React.FC<TopBarProps> = ({
 
       {mobileSearchOpen && (
         <div id="mobile-channel-search" className="lg:hidden absolute left-3 right-3 top-full z-50 mt-2 rounded-xl border border-[#262626] bg-[#111111] p-2 shadow-2xl">
-          <div className="relative">{searchInput}</div>
+          <div className="relative">{renderSearchInput('mobile-channel-search-input')}</div>
         </div>
       )}
 

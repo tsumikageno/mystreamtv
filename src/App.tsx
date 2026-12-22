@@ -35,6 +35,7 @@ import { LoadingScreen } from './components/LoadingScreen';
 import { ErrorScreen } from './components/ErrorScreen';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { HomeView } from './components/views/HomeView';
 import { LiveTvView } from './components/views/LiveTvView';
 import { FavoritesView } from './components/views/FavoritesView';
@@ -587,7 +588,6 @@ export default function App() {
             }
           }}
           countries={catalog.countries}
-          onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
 
         <main
@@ -693,6 +693,14 @@ export default function App() {
             />
           )}
         </main>
+        <MobileBottomNav
+          activeSection={activeSection}
+          onSelectSection={(section) => {
+            setActiveSection(section);
+            scrollMainToTop();
+          }}
+          onOpenMore={() => setMobileMenuOpen(true)}
+        />
       </div>
 
       {activeChannel && (
@@ -700,6 +708,7 @@ export default function App() {
           channel={activeChannel}
           mode={playerMode}
           autoPlay={settings.autoPlay}
+          captionsEnabled={settings.captionsEnabled}
           autoAdvanceOnError={settings.autoAdvanceOnError}
           canAutoAdvanceNext={activeQueueIndex >= 0 && activeQueueIndex < activeQueue.length - 1}
           onAutoNextChannel={handleAutoNextChannel}

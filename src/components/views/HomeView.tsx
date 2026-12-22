@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Play, Star } from 'lucide-react';
+import { ArrowRight, Play, Star, ListVideo, Heart, Grid2X2, Tv } from 'lucide-react';
 import type { PlayableChannel, RawCategory } from '../../types/iptv';
 import { ChannelCard } from '../ChannelCard';
 import { ChannelLogo } from '../ChannelLogo';
@@ -62,11 +62,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive()}
+            aria-label="View all in Live TV"
+            title="View all in Live TV"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            View all in Live TV
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+<span className="hidden sm:inline">View all in Live TV</span>
+            <ListVideo className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -183,6 +185,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <button
                 type="button"
                 onClick={() => onToggleFavorite(featured.id)}
+                aria-label={favoriteSet.has(featured.id) ? "Remove from favorites" : "Add to favorites"}
+                title={favoriteSet.has(featured.id) ? "Remove from favorites" : "Add to favorites"}
                 data-tv-focusable="true"
                 aria-pressed={favoriteSet.has(featured.id)}
                 className={`inline-flex items-center gap-2 px-5 py-3.5 rounded-xl border text-base font-medium transition-colors cursor-pointer whitespace-nowrap focus-visible:ring-2 focus-visible:ring-cyan-400 ${
@@ -195,7 +199,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   className={`w-4 h-4 ${favoriteSet.has(featured.id) ? 'fill-current' : ''}`}
                   aria-hidden="true"
                 />
-                {favoriteSet.has(featured.id) ? 'Saved' : 'Favorite'}
+                <span className="hidden sm:inline">{favoriteSet.has(featured.id) ? 'Saved' : 'Favorite'}</span>
               </button>
             </div>
           </div>
@@ -239,11 +243,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={onOpenFavorites}
-              data-tv-focusable="true"
-              className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+              aria-label="See all favorites" title="See all favorites" data-tv-focusable="true"
+              className="inline-flex min-h-10 min-w-10 justify-center rounded-lg items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
             >
-              See all
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+  <span className="hidden sm:inline">See all</span>
+              <Heart className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
           <div className="flex gap-4 overflow-x-auto pb-2 no-scrollbar">
@@ -271,11 +275,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive('all')}
+            aria-label="View all channels"
+            title="View all channels"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            All Channels
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+<span className="hidden sm:inline">All Channels</span>
+            <Grid2X2 className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -309,11 +315,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
           <button
             type="button"
             onClick={() => onOpenLive('all')}
+            aria-label="Open full guide"
+            title="Open full guide"
             data-tv-focusable="true"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
+            className="inline-flex min-h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg text-sm font-medium text-[#22D3EE] hover:text-[#67E8F9] whitespace-nowrap cursor-pointer"
           >
-            Full Guide
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+<span className="hidden sm:inline">Full Guide</span>
+            <Tv className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 

@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { Menu, Search, X, Globe } from 'lucide-react';
+import { Search, X, Globe } from 'lucide-react';
 import type { NavSection, RawCountry } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';
 import { MultiSelectDropdown } from './MultiSelectDropdown';
@@ -11,7 +11,6 @@ interface TopBarProps {
   selectedCountries: string[];
   onCountriesChange: (codes: string[]) => void;
   countries: RawCountry[];
-  onOpenMobileMenu: () => void;
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
@@ -21,7 +20,6 @@ export const TopBar: React.FC<TopBarProps> = ({
   selectedCountries,
   onCountriesChange,
   countries,
-  onOpenMobileMenu,
 }) => {
   const countryOptions = useMemo(
     () =>
@@ -46,18 +44,9 @@ export const TopBar: React.FC<TopBarProps> = ({
 
   return (
     <header className="shrink-0 z-30 bg-[#111111] border-b border-[#262626]">
-      <div className="h-[68px] px-4 sm:px-6 lg:px-8 flex items-center gap-3 sm:gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
-        {/* Mobile menu trigger + compact logo */}
-        <div className="flex items-center gap-2.5 lg:hidden shrink-0">
-          <button
-            type="button"
-            onClick={onOpenMobileMenu}
-            data-tv-focusable="true"
-            className="p-2 rounded-xl text-[#FFFFFF] bg-[#1A1A1A] border border-[#262626] hover:bg-[#262626] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400"
-            aria-label="Open navigation menu"
-          >
-            <Menu className="w-5 h-5" aria-hidden={true} />
-          </button>
+      <div className="min-h-[68px] py-2 px-3 sm:px-6 lg:px-8 flex items-center gap-2 sm:gap-5 lg:h-[68px] lg:py-0 lg:flex-nowrap lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)]">
+        {/* Compact mobile brand; navigation lives in the bottom bar */}
+        <div className="flex items-center lg:hidden shrink-0">
           <BrandLogo compact />
         </div>
 
@@ -67,7 +56,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         </span>
 
         {/* Centered search and country controls */}
-        <div className="flex flex-1 min-w-0 items-center justify-center gap-3 lg:col-start-2 lg:w-full">
+        <div className="flex flex-1 min-w-0 items-center justify-center gap-2 sm:gap-3 lg:col-start-2 lg:w-full">
           <div className="flex-1 min-w-0 max-w-2xl relative">
           <label htmlFor="channel-search" className="sr-only">
             Search channels by name

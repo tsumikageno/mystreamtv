@@ -29,6 +29,7 @@ interface VideoPlayerOverlayProps {
   channel: PlayableChannel;
   mode: 'full' | 'mini';
   autoPlay: boolean;
+  captionsEnabled: boolean;
   autoAdvanceOnError: boolean;
   canAutoAdvanceNext: boolean;
   onAutoNextChannel: () => void;
@@ -51,6 +52,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
   channel,
   mode,
   autoPlay,
+  captionsEnabled,
   autoAdvanceOnError,
   canAutoAdvanceNext,
   onAutoNextChannel,
@@ -232,6 +234,11 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     };
 
     let cancelled = false;
+    const applyNativeCaptionPreference = () => {
+      for (let index = 0; index < video.textTracks.length; index += 1) {
+        video.textTracks[index].mode = captionsEnabled ? 'showing' : 'disabled';
+      }
+    };
 
     const handleNativeError = () => {
       if (cancelled) return;
@@ -253,6 +260,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
         levelLoadingTimeOut: 12000,
       });
       hlsRef.current = hls;
+      hls.subtitleDisplay = captionsEnabled;
 
       hls.on(Hls.Events.MANIFEST_PARSED, (_event, data) => {
         if (cancelled) return;
@@ -294,6 +302,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       !activeStream.isHls
     ) {
       video.src = playbackUrl;
+      video.addEventListener('loadedmetadata', applyNativeCaptionPreference);
       video.addEventListener('error', handleNativeError);
       video.addEventListener('loadedmetadata', attemptPlay, { once: true });
     } else {
@@ -309,6 +318,10 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
     return () => {
       cancelled = true;
       video.removeEventListener('error', handleNativeError);
+      video.removeEventListener('loadedmetadata', applyNativeCaptionPreference);
+      video.textTracks && Array.from(video.textTracks).forEach((track) => {
+        if (track.mode === 'showing') track.mode = 'disabled';
+      });
       video.removeEventListener('loadedmetadata', attemptPlay);
       if (hlsRef.current) {
         hlsRef.current.destroy();
@@ -317,7 +330,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       video.removeAttribute('src');
       video.load();
     };
-  }, [activeStream, playbackUrl, autoPlay, reloadNonce, handlePlaybackFailure]);
+  }, [activeStream, playbackUrl, autoPlay, captionsEnabled, reloadNonce, handlePlaybackFailure]);
 
   // Listen to browser fullscreen changes
   useEffect(() => {
@@ -505,7 +518,7 @@ export const VideoPlayerOverlay: React.FC<VideoPlayerOverlayProps> = ({
       onTouchStart={isMini ? undefined : scheduleHideControls}
       className={
         isMini
-          ? 'fixed bottom-4 right-4 z-40 w-[290px] sm:w-[344px] aspect-video rounded-2xl bg-[#111111] border border-[#262626] shadow-2xl overflow-hidden select-none group'
+          ? 'fixed bottom-20 sm:bottom-4 right-4 z-40 w-[290px] sm:w-[344px] aspect-video rounded-2xl bg-[#111111] border border-[#262626] shadow-2xl overflow-hidden select-none group'
           : 'fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden select-none'
       }
     >

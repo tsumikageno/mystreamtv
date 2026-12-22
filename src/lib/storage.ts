@@ -1,4 +1,4 @@
-import type { CustomPlaylist, UserSettings } from '../types/iptv';
+import type { CustomPlaylist, HouseholdProfile, UserSettings } from '../types/iptv';
 
 export const STORAGE_KEYS = {
   favorites: 'mystreamtv:favorites',
@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   settings: 'mystreamtv:settings',
   sidebarCollapsed: 'mystreamtv:sidebarCollapsed',
   customPlaylists: 'mystreamtv:customPlaylists',
+  profiles: 'mystreamtv:profiles',
+  activeProfileId: 'mystreamtv:activeProfileId',
 } as const;
 
 export const MAX_RECENT_CHANNELS = 24;
@@ -256,5 +258,95 @@ export function saveCustomPlaylists(
       error:
         'Playlist is too large for browser localStorage. Try a smaller playlist or remove unused playlists.',
     };
+  }
+}
+
+
+export function createHouseholdProfile(name: string, now = Date.now()): HouseholdProfile {
+  const cleanName = name.trim().slice(0, 32) || 'New Profile';
+  return {
+    id: `profile-${now.toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    name: cleanName,
+    color: '#06B6D4',
+    favorites: [],
+    recent: [],
+    settings: { ...DEFAULT_SETTINGS, defaultCountries: [], defaultLanguages: [] },
+    customPlaylists: [],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export function loadHouseholdProfiles(
+  adapter: StorageAdapter | null = getDefaultStorage()
+): HouseholdProfile[] {
+  if (!adapter) return [createHouseholdProfile('My TV')];
+  try {
+    const raw = adapter.getItem(STORAGE_KEYS.profiles);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        const profiles = parsed.filter((item): item is HouseholdProfile =>
+          Boolean(item) && typeof item === 'object' &&
+          typeof (item as HouseholdProfile).id === 'string' &&
+          typeof (item as HouseholdProfile).name === 'string' &&
+          Array.isArray((item as HouseholdProfile).favorites) &&
+          Array.isArray((item as HouseholdProfile).recent) &&
+          Array.isArray((item as HouseholdProfile).customPlaylists) &&
+          Boolean((item as HouseholdProfile).settings)
+        );
+        if (profiles.length) return profiles;
+      }
+    }
+
+    // One-time migration: preserve all existing single-user data in the first profile.
+    const now = Date.now();
+    const legacy = createHouseholdProfile('My TV', now);
+    legacy.favorites = loadFavorites(adapter);
+    legacy.recent = loadRecent(adapter);
+    legacy.settings = loadSettings(adapter);
+    legacy.customPlaylists = loadCustomPlaylists(adapter);
+    adapter.setItem(STORAGE_KEYS.profiles, JSON.stringify([legacy]));
+    adapter.setItem(STORAGE_KEYS.activeProfileId, legacy.id);
+    return [legacy];
+  } catch {
+    return [createHouseholdProfile('My TV')];
+  }
+}
+
+export function saveHouseholdProfiles(
+  profiles: HouseholdProfile[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): { ok: boolean; error?: string } {
+  if (!adapter) return { ok: false, error: 'Browser storage is unavailable.' };
+  try {
+    adapter.setItem(STORAGE_KEYS.profiles, JSON.stringify(profiles));
+    return { ok: true };
+  } catch {
+    return { ok: false, error: 'Unable to save profiles. Browser storage may be full.' };
+  }
+}
+
+export function loadActiveProfileId(
+  profiles: HouseholdProfile[],
+  adapter: StorageAdapter | null = getDefaultStorage()
+): string {
+  if (!adapter) return profiles[0]?.id ?? '';
+  try {
+    const stored = adapter.getItem(STORAGE_KEYS.activeProfileId);
+    return profiles.some((profile) => profile.id === stored) ? stored! : profiles[0]?.id ?? '';
+  } catch {
+    return profiles[0]?.id ?? '';
+  }
+}
+
+export function saveActiveProfileId(
+  id: string,
+  adapter: StorageAdapter | null = getDefaultStorage()
+): void {
+  try {
+    adapter?.setItem(STORAGE_KEYS.activeProfileId, id);
+  } catch {
+    // Ignore storage errors; profile data remains available in memory.
   }
 }

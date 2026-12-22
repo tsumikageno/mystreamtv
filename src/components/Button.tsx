@@ -16,7 +16,7 @@ const sizes: Record<NonNullable<ButtonProps['size']>, string> = {
   sm: 'min-h-8 rounded-lg px-2.5 text-xs',
   md: 'min-h-10 rounded-xl px-3 text-sm',
   lg: 'min-h-11 rounded-xl px-4 text-sm',
-  icon: 'h-10 w-10 shrink-0 rounded-full p-0',
+  icon: 'h-11 w-11 shrink-0 rounded-full p-0',
 };
 
 export const Button: React.FC<ButtonProps> = ({

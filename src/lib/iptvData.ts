@@ -8,6 +8,7 @@ import type {
   RawCategory,
   RawChannel,
   RawCountry,
+  RawFeed,
   RawLogo,
   RawStream,
   StreamAvailabilityData,
@@ -18,6 +19,7 @@ export const AVAILABLE_STREAMS_URL = '/data/available-streams.json';
 export const IPTV_API_ENDPOINTS = {
   channels: 'https://iptv-org.github.io/api/channels.json',
   streams: 'https://iptv-org.github.io/api/streams.json',
+  feeds: 'https://iptv-org.github.io/api/feeds.json',
   logos: 'https://iptv-org.github.io/api/logos.json',
   categories: 'https://iptv-org.github.io/api/categories.json',
   countries: 'https://iptv-org.github.io/api/countries.json',
@@ -124,6 +126,7 @@ export function formatAvailabilityDate(updatedAt: string | null | undefined): st
 export interface JoinInput {
   channels: RawChannel[];
   streams: RawStream[];
+  feeds?: RawFeed[];
   logos: RawLogo[];
   categories: RawCategory[];
   countries: RawCountry[];
@@ -146,6 +149,12 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     if (country && country.code) {
       countryMap.set(country.code.toUpperCase(), country);
     }
+  }
+
+  const feedLanguageMap = new Map<string, string[]>();
+  for (const feed of input.feeds ?? []) {
+    if (!feed?.id) continue;
+    feedLanguageMap.set(feed.id, (feed.languages ?? []).map((language) => language.trim().toLowerCase()).filter(Boolean));
   }
 
   const categoryMap = new Map<string, RawCategory>();
@@ -236,6 +245,7 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
     const categories = (raw.categories ?? []).map((c) => c.toLowerCase());
     const categoryNames = categories.map((id) => categoryMap.get(id)?.name || capitalize(id));
     const languages = (countryInfo?.languages ?? []).map((l) => l.toLowerCase());
+    const feedLanguages = Array.from(new Set(streams.flatMap((stream) => stream.feed ? feedLanguageMap.get(stream.feed) ?? [] : []))).sort((a, b) => a.localeCompare(b));
 
     if (countryCode) activeCountryCodes.add(countryCode);
     for (const c of categories) activeCategoryIds.add(c);
@@ -251,6 +261,7 @@ export function joinIptvCatalog(input: JoinInput): IptvCatalog {
       countryName: countryInfo?.name || countryCode || 'International',
       countryFlag: countryInfo?.flag || '',
       languages,
+      feedLanguages,
       categories,
       categoryNames,
       logoUrl: logoMap.get(raw.id) ?? null,
@@ -521,7 +532,7 @@ export async function loadIptvCatalog(
     return inflightPromise;
   }
 
-  const totalSteps = 7;
+  const totalSteps = 8;
 
   const task = (async (): Promise<IptvCatalog> => {
     try {
@@ -551,7 +562,7 @@ export async function loadIptvCatalog(
         percent: 8,
       });
 
-      const [categories, countries, blocklist, logos, channels, streams, availability] =
+      const [categories, countries, blocklist, logos, channels, streams, feeds, availability] =
         await Promise.all([
           track<RawCategory[]>(IPTV_API_ENDPOINTS.categories, 'categories'),
           track<RawCountry[]>(IPTV_API_ENDPOINTS.countries, 'countries'),
@@ -559,6 +570,7 @@ export async function loadIptvCatalog(
           track<RawLogo[]>(IPTV_API_ENDPOINTS.logos, 'channel logos'),
           track<RawChannel[]>(IPTV_API_ENDPOINTS.channels, 'channel directory'),
           track<RawStream[]>(IPTV_API_ENDPOINTS.streams, 'live streams'),
+          track<RawFeed[]>(IPTV_API_ENDPOINTS.feeds, 'feed languages'),
           fetchAvailableStreams(forceRefresh),
         ]);
 
@@ -572,6 +584,7 @@ export async function loadIptvCatalog(
       const catalog = joinIptvCatalog({
         channels,
         streams,
+        feeds,
         logos,
         categories,
         countries,
@@ -595,6 +608,22 @@ export async function loadIptvCatalog(
 
   inflightPromise = task;
   return task;
+}
+
+/** Deterministic Home ranking; country is intentionally never a scoring signal. */
+export function sortChannelsForHome(channels: PlayableChannel[]): PlayableChannel[] {
+  const score = (channel: PlayableChannel): number =>
+    (channel.feedLanguages.includes('eng') ? 100 : 0) +
+    (channel.hasOnlineStream ? 40 : 0) +
+    (channel.hasHttpsStream ? 15 : 0) +
+    (channel.logoUrl ? 10 : 0) +
+    (channel.categories.length > 0 ? 5 : 0) +
+    (channel.name.trim().length >= 3 ? 2 : 0);
+
+  return channels
+    .map((channel, index) => ({ channel, index, score: score(channel) }))
+    .sort((a, b) => b.score - a.score || a.channel.name.localeCompare(b.channel.name) || a.index - b.index)
+    .map(({ channel }) => channel);
 }
 
 export const PREFERRED_CATEGORY_ORDER = [

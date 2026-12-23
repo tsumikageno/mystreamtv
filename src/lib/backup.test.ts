@@ -71,6 +71,7 @@ const sampleState: CurrentAppState = {
   favorites: ['ch-a', 'ch-b', 'ch-a'],
   recent: ['ch-r1', 'ch-r2'],
   dismissedChannelIds: ['opa.cr'],
+  unavailableChannelIds: ['dating-naked.uk'],
   sidebarCollapsed: true,
   customPlaylists: [makePlaylist('pl-1', 'Sports', 'https://example.com/sports.m3u')],
 };
@@ -88,6 +89,8 @@ test('serializeSettingsBackup and parseSettingsBackup round-trip cleanly', () =>
   assert.deepEqual(parsed.backup.favorites, ['ch-a', 'ch-b']);
   assert.deepEqual(parsed.backup.recent, ['ch-r1', 'ch-r2']);
   assert.deepEqual(parsed.backup.dismissedChannelIds, ['opa.cr']);
+  assert.deepEqual(parsed.backup.unavailableChannelIds, ['dating-naked.uk']);
+  assert.equal(json.includes('unavailablePinHash'), false);
   assert.equal(parsed.backup.sidebarCollapsed, true);
   assert.equal(parsed.backup.customPlaylists.length, 1);
   assert.equal(parsed.backup.customPlaylists[0].name, 'Sports');
@@ -122,6 +125,7 @@ test('mergeSettingsBackup deduplicates favorites, recent, and URL playlists', ()
     favorites: ['ch-b', 'ch-c'],
     recent: ['ch-r2', 'ch-r3'],
     dismissedChannelIds: ['old-hidden'],
+    unavailableChannelIds: ['old-unavailable'],
     sidebarCollapsed: false,
     customPlaylists: [
       makePlaylist('pl-old', 'Old Sports', 'https://example.com/sports.m3u'),
@@ -137,6 +141,7 @@ test('mergeSettingsBackup deduplicates favorites, recent, and URL playlists', ()
   assert.deepEqual(merged.favorites, ['ch-a', 'ch-b', 'ch-c']);
   assert.deepEqual(merged.recent, ['ch-r1', 'ch-r2', 'ch-r3']);
   assert.deepEqual(merged.dismissedChannelIds, ['opa.cr', 'old-hidden']);
+  assert.deepEqual(merged.unavailableChannelIds, ['dating-naked.uk', 'old-unavailable']);
   assert.deepEqual(merged.settings.defaultCountries, ['PH', 'US']);
   assert.deepEqual(merged.settings.defaultLanguages, ['eng', 'tgl']);
   assert.equal(merged.customPlaylists.length, 2);

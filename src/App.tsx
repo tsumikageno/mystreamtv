@@ -377,6 +377,7 @@ export default function App() {
       setFavoriteIds(nextState.favorites);
       setRecentIds(nextState.recent);
       setDismissedChannelIds(nextState.dismissedChannelIds);
+      setUnavailableChannelIds(nextState.unavailableChannelIds ?? []);
       setSidebarCollapsed(nextState.sidebarCollapsed);
       return { ok: true };
     },
@@ -855,6 +856,7 @@ export default function App() {
               favoriteIds={favoriteIds}
               recentIds={recentIds}
               dismissedChannels={dismissedChannelIds.map((id) => allChannelById.get(id)).filter((ch): ch is PlayableChannel => Boolean(ch))}
+              unavailableChannelIds={unavailableChannelIds}
               onRestoreDismissedChannel={handleRestoreDismissedChannel}
               sidebarCollapsed={sidebarCollapsed}
               focusProxyNonce={focusProxyNonce}

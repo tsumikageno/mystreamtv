@@ -35,6 +35,7 @@ import {
   History,
   Tv2,
   Compass,
+  Podcast,
 } from 'lucide-react';
 import type { NavSection, RawCategory } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';
@@ -109,6 +110,7 @@ const CATEGORY_ICON_MAP: Record<
   shop: ShoppingBag,
   series: Clapperboard,
   relax: Compass,
+  'talk-podcasts': Podcast,
 };
 
 function getCategoryIcon(

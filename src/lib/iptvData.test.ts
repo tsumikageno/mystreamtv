@@ -10,6 +10,7 @@ import {
   parseAvailableStreamsPayload,
   sortCategoriesForFilterBar,
 } from './iptvData';
+import type { PlayableChannel } from '../types/iptv';
 
 const baseInput = {
   categories: [
@@ -298,4 +299,36 @@ test('formatAvailabilityDate formats valid ISO dates and returns null for invali
   assert.ok(formatAvailabilityDate('2026-12-20T08:00:00Z'));
   assert.equal(formatAvailabilityDate(null), null);
   assert.equal(formatAvailabilityDate('not-a-date'), null);
+});
+
+
+test('Talk & Podcasts is an additive discovery filter that preserves original categories', () => {
+  const talkChannel = {
+    id: 'studio.us',
+    name: 'Studio Interview',
+    altNames: [],
+    countryCode: 'US',
+    countryName: 'United States',
+    countryFlag: '🇺🇸',
+    languages: ['eng'],
+    categories: ['entertainment'],
+    categoryNames: ['Entertainment'],
+    logoUrl: null,
+    streams: [],
+    hasHttpsStream: true,
+    website: null,
+    network: 'The Conversation Network',
+  } as PlayableChannel;
+  const musicChannel = {
+    ...talkChannel,
+    id: 'music.us',
+    name: 'Music Television',
+    categories: ['music'],
+    categoryNames: ['Music'],
+    network: null,
+  } as PlayableChannel;
+
+  assert.deepEqual(filterChannels([talkChannel, musicChannel], { category: 'entertainment' }), [talkChannel]);
+  assert.deepEqual(filterChannels([talkChannel, musicChannel], { category: 'talk-podcasts' }), [talkChannel]);
+  assert.deepEqual(filterChannels([talkChannel, musicChannel], { category: 'music' }), [musicChannel]);
 });

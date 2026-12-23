@@ -1,3 +1,4 @@
+import { isTalkPodcastChannel, TALK_PODCASTS_CATEGORY_ID } from './discoveryCategories';
 import type {
   ChannelStream,
   IptvCatalog,
@@ -387,8 +388,11 @@ export function filterChannels(
     if (countrySet && !countrySet.has(channel.countryCode)) {
       return false;
     }
-    if (category && category !== 'all' && !channel.categories.includes(category)) {
-      return false;
+    if (category && category !== 'all') {
+      const matchesCategory = category === TALK_PODCASTS_CATEGORY_ID
+        ? isTalkPodcastChannel(channel)
+        : channel.categories.includes(category);
+      if (!matchesCategory) return false;
     }
     if (languageSet && !channel.languages.some((lang) => languageSet.has(lang))) {
       return false;

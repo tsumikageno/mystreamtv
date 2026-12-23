@@ -17,6 +17,7 @@ import {
   pickFeaturedChannel,
   sortChannelsForHome,
 } from './lib/iptvData';
+import { getDiscoveryCategories } from './lib/discoveryCategories';
 import {
   createHouseholdProfile,
   loadActiveProfileId,
@@ -413,20 +414,31 @@ export default function App() {
 
   const combinedCategories = useMemo((): RawCategory[] => {
     if (!catalog) return [];
-    if (enabledCustomChannels.length === 0) return catalog.categories;
-    const seen = new Set(catalog.categories.map((c) => c.id.toLowerCase()));
-    const extras: RawCategory[] = [];
-    for (const ch of enabledCustomChannels) {
-      ch.categories.forEach((catId, idx) => {
-        if (!seen.has(catId)) {
-          seen.add(catId);
-          extras.push({ id: catId, name: ch.categoryNames[idx] || catId });
+    const seen = new Set(catalog.categories.map((category) => category.id.toLowerCase()));
+    const categories = [...catalog.categories];
+
+    for (const channel of enabledCustomChannels) {
+      channel.categories.forEach((categoryId, index) => {
+        const normalizedId = categoryId.toLowerCase();
+        if (!seen.has(normalizedId)) {
+          seen.add(normalizedId);
+          categories.push({
+            id: categoryId,
+            name: channel.categoryNames[index] || categoryId,
+          });
         }
       });
     }
-    if (extras.length === 0) return catalog.categories;
-    return [...catalog.categories, ...extras].sort((a, b) => a.name.localeCompare(b.name));
-  }, [catalog, enabledCustomChannels]);
+
+    for (const category of getDiscoveryCategories(combinedChannels)) {
+      if (!seen.has(category.id)) {
+        seen.add(category.id);
+        categories.push(category);
+      }
+    }
+
+    return categories.sort((a, b) => a.name.localeCompare(b.name));
+  }, [catalog, combinedChannels, enabledCustomChannels]);
 
   const handlePlayChannel = useCallback((channel: PlayableChannel, queue: PlayableChannel[]) => {
     setActiveQueue(queue.length > 0 ? queue : [channel]);

@@ -546,7 +546,7 @@ export default function App() {
 
   const filteredChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id)), {
+    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id) && !dismissedChannelSet.has(channel.id)), {
       search: searchQuery,
       countries: selectedCountries,
       category: selectedCategory,

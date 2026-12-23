@@ -18,6 +18,8 @@ interface HomeViewProps {
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
   onDismissChannel: (channelId: string) => void;
+  dismissedSet: Set<string>;
+  onToggleDismissed: (channelId: string) => void;
   onOpenLive: (categoryId?: string) => void;
   onOpenFavorites: () => void;
   hasActiveSearchOrFilter: boolean;
@@ -39,6 +41,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   onPlay,
   onToggleFavorite,
   onDismissChannel,
+  dismissedSet,
+  onToggleDismissed,
   onOpenLive,
   onOpenFavorites,
   hasActiveSearchOrFilter,
@@ -93,6 +97,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 isFavorite={favoriteSet.has(channel.id)}
                 onPlay={(ch) => onPlay(ch, filteredPreview)}
                 onToggleFavorite={onToggleFavorite}
+                isDismissed={dismissedSet.has(channel.id)}
+                onToggleDismissed={onToggleDismissed}
               />
             ))}
           </div>
@@ -239,6 +245,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 isFavorite={favoriteSet.has(channel.id)}
                 onPlay={(ch) => onPlay(ch, recentChannels)}
                 onToggleFavorite={onToggleFavorite}
+                isDismissed={dismissedSet.has(channel.id)}
+                onToggleDismissed={onToggleDismissed}
               />
             ))}
           </div>
@@ -272,6 +280,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 isFavorite={true}
                 onPlay={(ch) => onPlay(ch, favoriteChannels)}
                 onToggleFavorite={onToggleFavorite}
+                isDismissed={dismissedSet.has(channel.id)}
+                onToggleDismissed={onToggleDismissed}
               />
             ))}
           </div>
@@ -346,6 +356,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
               isFavorite={favoriteSet.has(channel.id)}
               onPlay={(ch) => onPlay(ch, recommendedChannels)}
               onToggleFavorite={onToggleFavorite}
+              isDismissed={dismissedSet.has(channel.id)}
+              onToggleDismissed={onToggleDismissed}
             />
           ))}
         </div>

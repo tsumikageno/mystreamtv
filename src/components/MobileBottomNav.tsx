@@ -51,10 +51,10 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
           size="icon"
           onClick={onOpenMore}
           aria-label="More navigation options"
-          aria-current={activeSection === 'about' ? 'page' : undefined}
+          aria-current={activeSection === 'about' || activeSection === 'unavailable' ? 'page' : undefined}
           title="More"
           data-tv-focusable="true"
-          className={activeSection === 'about' ? 'bg-cyan-400/15 text-[#22D3EE] hover:bg-cyan-400/20 hover:text-[#22D3EE]' : 'text-[#A1A1AA] hover:bg-white/10 hover:text-white'}
+          className={activeSection === 'about' || activeSection === 'unavailable' ? 'bg-cyan-400/15 text-[#22D3EE] hover:bg-cyan-400/20 hover:text-[#22D3EE]' : 'text-[#A1A1AA] hover:bg-white/10 hover:text-white'}
         >
           <MoreHorizontal className="h-5 w-5" aria-hidden={true} />
         </Button>

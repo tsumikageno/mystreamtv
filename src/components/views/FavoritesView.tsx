@@ -9,6 +9,8 @@ interface FavoritesViewProps {
   nowPlayingChannelId: string | null;
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
+  dismissedSet: Set<string>;
+  onToggleDismissed: (channelId: string) => void;
   onBrowseLive: () => void;
   unavailableCount: number;
   onClearUnavailable: () => void;
@@ -19,6 +21,8 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
   nowPlayingChannelId,
   onPlay,
   onToggleFavorite,
+  dismissedSet,
+  onToggleDismissed,
   onBrowseLive,
   unavailableCount,
   onClearUnavailable,
@@ -129,6 +133,8 @@ export const FavoritesView: React.FC<FavoritesViewProps> = ({
               isFavorite={true}
               onPlay={(ch) => onPlay(ch, channels)}
               onToggleFavorite={onToggleFavorite}
+              isDismissed={dismissedSet.has(channel.id)}
+              onToggleDismissed={onToggleDismissed}
             />
           ))}
         </div>

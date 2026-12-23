@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Lock, Unlock, Play, Trash2 } from 'lucide-react';
 import type { PlayableChannel } from '../../types/iptv';
 import { ChannelLogo } from '../ChannelLogo';
+import { DEFAULT_UNAVAILABLE_PIN_HASH } from '../../lib/storage';
 
 async function hashPin(pin: string): Promise<string> {
   const bytes = new TextEncoder().encode(pin);
@@ -65,7 +66,7 @@ export const UnavailableView: React.FC<UnavailableViewProps> = ({ channels, pinH
         <button type="submit" disabled={pin.length < 4} className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 font-semibold text-black disabled:opacity-40"><Unlock className="h-4 w-4" /> Unlock collection</button>
       </form>
       {error && <p role="status" className="mt-3 text-sm text-rose-300">{error}</p>}
-      <p className="mt-5 text-xs text-[#737373]">Default PIN: 0000 · This is a casual household privacy gate, not strong security.</p>
+      <p className="mt-5 text-xs text-[#737373]">{pinHash === DEFAULT_UNAVAILABLE_PIN_HASH ? 'First-time PIN: 0000. ' : ''}This is a casual household privacy gate, not strong security.</p>
     </div>
   );
 

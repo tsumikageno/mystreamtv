@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { RefreshCw, Trash2, Keyboard } from 'lucide-react';
+import { RefreshCw, Trash2, Keyboard, ChevronDown, ThumbsDown } from 'lucide-react';
 import { useToast } from '../ToastProvider';
 import type {
   CatalogAvailabilitySummary,
@@ -602,25 +602,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
       </section>
 
-      {/* Recommendation blacklist */}
-      <section className="bg-[#111111] border border-[#262626] rounded-2xl divide-y divide-[#262626]">
-        <div className="px-6 py-4">
-          <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">Hidden Recommendations</h2>
-          <p className="mt-1 text-sm text-[#A1A1AA]">Channels you mark as Not Interested are removed from Home recommendations only. They remain available in Live TV and search.</p>
+      {/* Hidden Recommendations */}
+      <details className="group bg-[#111111] border border-[#262626] rounded-2xl">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-2xl [&::-webkit-details-marker]:hidden">
+          <div className="flex min-w-0 items-center gap-3">
+            <ThumbsDown className="h-5 w-5 shrink-0 text-[#A1A1AA]" aria-hidden="true" />
+            <div className="min-w-0">
+              <h2 className="font-display text-lg font-semibold text-[#FFFFFF]">Hidden Recommendations</h2>
+              <p className="mt-1 text-sm text-[#A1A1AA]">Channels marked Not Interested are hidden from normal browsing, not deleted.</p>
+            </div>
+            <span className="shrink-0 rounded-full bg-[#1A1A1A] px-2.5 py-1 text-xs font-medium text-[#A1A1AA]">{dismissedChannels.length}</span>
+          </div>
+          <ChevronDown className="h-5 w-5 shrink-0 text-[#A1A1AA] transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="border-t border-[#262626]">
+          {dismissedChannels.length === 0 ? (
+            <p className="p-6 text-sm text-[#A1A1AA]">No hidden channels yet. Use the thumbs-down button on a channel card to hide it from your feeds.</p>
+          ) : (
+            <ul className="divide-y divide-[#262626]">
+              {dismissedChannels.map((channel) => (
+                <li key={channel.id} className="p-4 sm:px-6 flex items-center justify-between gap-4">
+                  <div className="min-w-0"><p className="text-sm font-semibold text-white truncate">{channel.name}</p><p className="text-xs text-[#A1A1AA]">{channel.countryName}</p></div>
+                  <button type="button" onClick={() => onRestoreDismissedChannel(channel.id)} data-tv-focusable="true" className="shrink-0 px-4 py-2 rounded-lg border border-[#262626] bg-[#1A1A1A] hover:bg-[#262626] text-sm text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400">Restore</button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-        {dismissedChannels.length === 0 ? (
-          <p className="p-6 text-sm text-[#A1A1AA]">No hidden channels. Use the thumbs-down button on Featured Broadcast to hide a recommendation.</p>
-        ) : (
-          <ul className="divide-y divide-[#262626]">
-            {dismissedChannels.map((channel) => (
-              <li key={channel.id} className="p-4 sm:px-6 flex items-center justify-between gap-4">
-                <div className="min-w-0"><p className="text-sm font-semibold text-white truncate">{channel.name}</p><p className="text-xs text-[#A1A1AA]">{channel.countryName}</p></div>
-                <button type="button" onClick={() => onRestoreDismissedChannel(channel.id)} data-tv-focusable="true" className="shrink-0 px-4 py-2 rounded-lg border border-[#262626] bg-[#1A1A1A] hover:bg-[#262626] text-sm text-white cursor-pointer focus-visible:ring-2 focus-visible:ring-cyan-400">Restore</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      </details>
 
       {/* Keyboard & TV Remote Shortcuts */}
       <section className="bg-[#111111] border border-[#262626] rounded-2xl p-6 space-y-4">

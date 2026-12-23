@@ -538,7 +538,7 @@ export default function App() {
 
   const discoverableChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id)), {
+    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id) && !dismissedChannelSet.has(channel.id)), {
       availableOnly: settings.showAvailableOnly,
       hasAvailabilityData: catalog.availability.loaded,
     });
@@ -563,6 +563,7 @@ export default function App() {
     settings.defaultLanguages,
     settings.showAvailableOnly,
     unavailableSet,
+    dismissedChannelSet,
   ]);
 
   const favoriteChannels = useMemo(() => {
@@ -576,7 +577,7 @@ export default function App() {
           ? { ...channel, sourceDisabled: true }
           : channel;
       })
-      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id) && !dismissedChannelSet.has(ch.id)));
   }, [catalog, allChannelById, customPlaylists, favoriteIds, unavailableSet]);
 
   const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length - favoriteIds.filter((id) => unavailableSet.has(id)).length);
@@ -590,20 +591,20 @@ export default function App() {
 
   const homeFavoriteChannels = useMemo(() => {
     return favoriteChannels.filter(
-      (ch) => !ch.sourceDisabled && (!availabilityFilterActive || ch.hasOnlineStream || ch.isCustom),
+      (ch) => !dismissedChannelSet.has(ch.id) && !ch.sourceDisabled && (!availabilityFilterActive || ch.hasOnlineStream || ch.isCustom),
     );
-  }, [favoriteChannels, availabilityFilterActive]);
+  }, [favoriteChannels, availabilityFilterActive, dismissedChannelSet]);
 
   const filteredFavorites = useMemo(() => {
     if (!searchQuery.trim() && selectedCountries.length === 0 && selectedCategory === 'all') {
-      return favoriteChannels;
+      return favoriteChannels.filter((channel) => !dismissedChannelSet.has(channel.id));
     }
-    return filterChannels(favoriteChannels, {
+    return filterChannels(favoriteChannels.filter((channel) => !dismissedChannelSet.has(channel.id)), {
       search: searchQuery,
       countries: selectedCountries,
       category: selectedCategory,
     });
-  }, [favoriteChannels, searchQuery, selectedCountries, selectedCategory]);
+  }, [favoriteChannels, searchQuery, selectedCountries, selectedCategory, dismissedChannelSet]);
 
   const recentChannels = useMemo(() => {
     if (!catalog) return [];
@@ -613,7 +614,7 @@ export default function App() {
     return availabilityFilterActive
       ? list.filter((ch) => ch.hasOnlineStream || ch.isCustom)
       : list;
-  }, [catalog, combinedChannelById, recentIds, availabilityFilterActive, unavailableSet]);
+  }, [catalog, combinedChannelById, recentIds, availabilityFilterActive, unavailableSet, dismissedChannelSet]);
 
   const recommendationCandidates = useMemo(
     () => discoverableChannels.filter((channel) => !dismissedChannelIds.includes(channel.id) && !unavailableSet.has(channel.id)),

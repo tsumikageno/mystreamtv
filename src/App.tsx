@@ -609,7 +609,7 @@ export default function App() {
     if (!catalog) return [];
     const list = recentIds
       .map((id) => combinedChannelById.get(id))
-      .filter((ch): ch is PlayableChannel => Boolean(ch) && !unavailableSet.has(ch.id));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
     return availabilityFilterActive
       ? list.filter((ch) => ch.hasOnlineStream || ch.isCustom)
       : list;

@@ -183,7 +183,10 @@ export default function App() {
   ]);
 
   const unavailableSet = useMemo(() => new Set(unavailableChannelIds), [unavailableChannelIds]);
-  const handleAddToUnavailable = useCallback((channelId: string) => setUnavailableChannelIds((prev) => prev.includes(channelId) ? prev : [channelId, ...prev]), []);
+  const handleAddToUnavailable = useCallback((channelId: string) => {
+    setUnavailableChannelIds((prev) => prev.includes(channelId) ? prev : [channelId, ...prev]);
+    setActiveQueue((prev) => prev.filter((channel) => channel.id !== channelId));
+  }, []);
   const handleRemoveFromUnavailable = useCallback((channelId: string) => setUnavailableChannelIds((prev) => prev.filter((id) => id !== channelId)), []);
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const dismissedChannelSet = useMemo(() => new Set(dismissedChannelIds), [dismissedChannelIds]);
@@ -576,7 +579,7 @@ export default function App() {
       .filter((ch): ch is PlayableChannel => Boolean(ch) && !unavailableSet.has(ch.id));
   }, [catalog, allChannelById, customPlaylists, favoriteIds, unavailableSet]);
 
-  const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length);
+  const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length - favoriteIds.filter((id) => unavailableSet.has(id)).length);
 
   const handleClearUnavailableFavorites = useCallback(() => {
     const availableIds = new Set(favoriteChannels.map((channel) => channel.id));

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Star, Lock } from 'lucide-react';
+import { Play, Star, Lock, ThumbsDown } from 'lucide-react';
 import type { PlayableChannel } from '../types/iptv';
 import { ChannelLogo } from './ChannelLogo';
 
@@ -12,6 +12,8 @@ interface ChannelCardProps {
   isNowPlaying?: boolean;
   onAddToUnavailable?: (channelId: string) => void;
   isUnavailable?: boolean;
+  isDismissed?: boolean;
+  onToggleDismissed?: (channelId: string) => void;
 }
 
 export const ChannelCard: React.FC<ChannelCardProps> = ({
@@ -23,6 +25,8 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
   isNowPlaying = false,
   onAddToUnavailable,
   isUnavailable = false,
+  isDismissed = false,
+  onToggleDismissed,
 }) => {
   const primaryCategory = channel.categoryNames[0] || 'General';
   const streamCountLabel =
@@ -111,6 +115,23 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         </span>
       )}
 
+      {onToggleDismissed && (
+        <button
+          type="button"
+          onClick={() => onToggleDismissed(channel.id)}
+          data-tv-focusable="true"
+          aria-label={isDismissed ? `Restore ${channel.name} recommendations` : `Not interested in ${channel.name}`}
+          aria-pressed={isDismissed}
+          title={isDismissed ? 'Restore recommendations' : 'Not interested'}
+          className={`absolute top-[3.25rem] right-2 z-10 min-h-11 min-w-11 p-2 rounded-xl transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+            isDismissed
+              ? 'text-amber-300 bg-amber-400/15 hover:bg-amber-400/25'
+              : 'text-[#A1A1AA] hover:text-white hover:bg-black/60'
+          }`}
+        >
+          <ThumbsDown className="w-4 h-4" aria-hidden="true" />
+        </button>
+      )}
       {onAddToUnavailable && !isUnavailable && (
         <button type="button" onClick={() => onAddToUnavailable(channel.id)} data-tv-focusable="true" aria-label={`Move ${channel.name} to Unavailable`} title="Move to Unavailable" className="absolute bottom-2 right-2 z-10 min-h-11 min-w-11 p-2 rounded-xl text-[#A1A1AA] hover:text-amber-300 hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-cyan-400">
           <Lock className="w-4 h-4" aria-hidden="true" />

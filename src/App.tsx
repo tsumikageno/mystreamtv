@@ -576,7 +576,7 @@ export default function App() {
           ? { ...channel, sourceDisabled: true }
           : channel;
       })
-      .filter((ch): ch is PlayableChannel => Boolean(ch) && !unavailableSet.has(ch.id));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
   }, [catalog, allChannelById, customPlaylists, favoriteIds, unavailableSet]);
 
   const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length - favoriteIds.filter((id) => unavailableSet.has(id)).length);

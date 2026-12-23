@@ -792,6 +792,8 @@ export default function App() {
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
               onDismissChannel={handleDismissChannel}
+              dismissedSet={dismissedChannelSet}
+              onToggleDismissed={handleToggleDismissed}
               onOpenLive={handleOpenLive}
               onOpenFavorites={() => setActiveSection('favorites')}
               hasActiveSearchOrFilter={hasActiveSearchOrFilter}
@@ -813,6 +815,8 @@ export default function App() {
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
               onAddToUnavailable={handleAddToUnavailable}
+              dismissedSet={dismissedChannelSet}
+              onToggleDismissed={handleToggleDismissed}
               unavailableSet={unavailableSet}
               activeFilterSummary={activeFilterSummary}
               onResetFilters={handleResetFilters}
@@ -839,6 +843,8 @@ export default function App() {
               nowPlayingChannelId={isPlaybackPlaying ? activeChannelId : null}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
+              dismissedSet={dismissedChannelSet}
+              onToggleDismissed={handleToggleDismissed}
               onBrowseLive={() => handleOpenLive('all')}
               unavailableCount={unavailableFavoriteCount}
               onClearUnavailable={handleClearUnavailableFavorites}

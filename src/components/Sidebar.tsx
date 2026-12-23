@@ -36,6 +36,7 @@ import {
   Tv2,
   Compass,
   Podcast,
+  Lock,
 } from 'lucide-react';
 import type { NavSection, RawCategory } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';
@@ -75,6 +76,7 @@ const NAV_ITEMS: NavItemConfig[] = [
     icon: Star,
     meta: (_total, favs) => (favs > 0 ? String(favs) : undefined),
   },
+  { id: 'unavailable', label: 'Unavailable', icon: Lock },
   { id: 'settings', label: 'Settings', icon: Settings },
 ];
 

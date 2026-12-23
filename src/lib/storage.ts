@@ -12,6 +12,7 @@ export const STORAGE_KEYS = {
 } as const;
 
 export const MAX_RECENT_CHANNELS = 24;
+export const DEFAULT_UNAVAILABLE_PIN_HASH = '9af15b336e6a9619928537df30b2e6a2376569fcf9d7e773eccede65606529a0';
 
 export const DEFAULT_SETTINGS: UserSettings = {
   defaultCountries: [],
@@ -274,6 +275,8 @@ export function createHouseholdProfile(name: string, now = Date.now()): Househol
     settings: { ...DEFAULT_SETTINGS, defaultCountries: [], defaultLanguages: [] },
     customPlaylists: [],
     dismissedChannelIds: [],
+    unavailableChannelIds: [],
+    unavailablePinHash: DEFAULT_UNAVAILABLE_PIN_HASH,
     createdAt: now,
     updatedAt: now,
   };
@@ -296,7 +299,7 @@ export function loadHouseholdProfiles(
           Array.isArray((item as HouseholdProfile).recent) &&
           Array.isArray((item as HouseholdProfile).customPlaylists) &&
           Boolean((item as HouseholdProfile).settings)
-        ).map((profile) => ({ ...profile, dismissedChannelIds: Array.isArray(profile.dismissedChannelIds) ? profile.dismissedChannelIds.filter((id) => typeof id === 'string') : [] }));
+        ).map((profile) => ({ ...profile, dismissedChannelIds: Array.isArray(profile.dismissedChannelIds) ? profile.dismissedChannelIds.filter((id) => typeof id === 'string') : [], unavailableChannelIds: Array.isArray(profile.unavailableChannelIds) ? Array.from(new Set(profile.unavailableChannelIds.filter((id) => typeof id === 'string'))) : [], unavailablePinHash: typeof profile.unavailablePinHash === 'string' && /^[a-f0-9]{64}$/i.test(profile.unavailablePinHash) ? profile.unavailablePinHash : DEFAULT_UNAVAILABLE_PIN_HASH }));
         if (profiles.length) return profiles;
       }
     }

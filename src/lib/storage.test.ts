@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   DEFAULT_SETTINGS,
+  DEFAULT_UNAVAILABLE_PIN_HASH,
   createHouseholdProfile,
   loadActiveProfileId,
   loadHouseholdProfiles,
@@ -185,4 +186,22 @@ test('dismissed channels persist and can be restored', () => {
   dismissed = toggleDismissedChannel(dismissed, 'opa-cr');
   saveDismissedChannels(dismissed, store);
   assert.deepEqual(loadDismissedChannels(store), ['another-channel']);
+});
+
+
+test('Unavailable channels and PIN hashes stay isolated to household profiles', () => {
+  const store = createMemoryStorage();
+  const first = loadHouseholdProfiles(store)[0];
+  assert.deepEqual(first.unavailableChannelIds, []);
+  assert.equal(first.unavailablePinHash, DEFAULT_UNAVAILABLE_PIN_HASH);
+
+  const updated = { ...first, unavailableChannelIds: ['dating-naked.uk'], unavailablePinHash: 'a'.repeat(64) };
+  const second = createHouseholdProfile('Mom', 4567);
+  assert.deepEqual(saveHouseholdProfiles([updated, second], store), { ok: true });
+
+  const loaded = loadHouseholdProfiles(store);
+  assert.deepEqual(loaded[0].unavailableChannelIds, ['dating-naked.uk']);
+  assert.equal(loaded[0].unavailablePinHash, 'a'.repeat(64));
+  assert.deepEqual(loaded[1].unavailableChannelIds, []);
+  assert.equal(loaded[1].unavailablePinHash, DEFAULT_UNAVAILABLE_PIN_HASH);
 });

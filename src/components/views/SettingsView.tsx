@@ -28,6 +28,7 @@ interface SettingsViewProps {
   favoriteIds: string[];
   recentIds: string[];
   dismissedChannels: PlayableChannel[];
+  unavailableChannelIds?: string[];
   onRestoreDismissedChannel: (channelId: string) => void;
   sidebarCollapsed: boolean;
   focusProxyNonce?: number;
@@ -67,6 +68,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   favoriteIds,
   recentIds,
   dismissedChannels,
+  unavailableChannelIds = [],
   onRestoreDismissedChannel,
   sidebarCollapsed,
   focusProxyNonce = 0,
@@ -477,6 +479,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         favorites={favoriteIds}
         recent={recentIds}
         dismissedChannelIds={dismissedChannels.map((channel) => channel.id)}
+        unavailableChannelIds={unavailableChannelIds}
         sidebarCollapsed={sidebarCollapsed}
         customPlaylists={customPlaylists}
         onApplyBackup={onApplyBackup}

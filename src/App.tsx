@@ -28,6 +28,7 @@ import {
   loadRecent,
   loadSettings,
   loadSidebarCollapsed,
+  DEFAULT_UNAVAILABLE_PIN_HASH,
   recordRecentId,
   saveActiveProfileId,
   saveCustomPlaylists,
@@ -48,6 +49,7 @@ import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ToastProvider } from './components/ToastProvider';
+import { UnavailableView } from './components/views/UnavailableView';
 
 const HomeView = lazy(() =>
   import('./components/views/HomeView').then((module) => ({ default: module.HomeView }))
@@ -90,6 +92,8 @@ export default function App() {
     () => initialProfile?.dismissedChannelIds ?? loadDismissedChannels()
   );
   const [recentIds, setRecentIds] = useState<string[]>(() => initialProfile?.recent ?? loadRecent());
+  const [unavailableChannelIds, setUnavailableChannelIds] = useState<string[]>(() => initialProfile?.unavailableChannelIds ?? []);
+  const [unavailablePinHash, setUnavailablePinHash] = useState<string>(() => initialProfile?.unavailablePinHash ?? DEFAULT_UNAVAILABLE_PIN_HASH);
   const [customPlaylists, setCustomPlaylists] = useState<CustomPlaylist[]>(() =>
     initialProfile?.customPlaylists ?? loadCustomPlaylists()
   );
@@ -152,15 +156,17 @@ export default function App() {
       activeProfile.favorites === favoriteIds &&
       activeProfile.recent === recentIds &&
       activeProfile.dismissedChannelIds === dismissedChannelIds &&
+      activeProfile.unavailableChannelIds === unavailableChannelIds &&
+      activeProfile.unavailablePinHash === unavailablePinHash &&
       activeProfile.customPlaylists === customPlaylists
     ) return;
     const nextProfiles = profiles.map((profile) =>
       profile.id === activeProfileId
-        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, dismissedChannelIds, customPlaylists, updatedAt: Date.now() }
+        ? { ...profile, settings, favorites: favoriteIds, recent: recentIds, dismissedChannelIds, unavailableChannelIds, unavailablePinHash, customPlaylists, updatedAt: Date.now() }
         : profile
     );
     if (saveHouseholdProfiles(nextProfiles).ok) setProfiles(nextProfiles);
-  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, dismissedChannelIds, customPlaylists]);
+  }, [profiles, activeProfileId, settings, favoriteIds, recentIds, dismissedChannelIds, unavailableChannelIds, unavailablePinHash, customPlaylists]);
 
 
 
@@ -176,6 +182,12 @@ export default function App() {
     activeSection,
   ]);
 
+  const unavailableSet = useMemo(() => new Set(unavailableChannelIds), [unavailableChannelIds]);
+  const handleAddToUnavailable = useCallback((channelId: string) => {
+    setUnavailableChannelIds((prev) => prev.includes(channelId) ? prev : [channelId, ...prev]);
+    setActiveQueue((prev) => prev.filter((channel) => channel.id !== channelId));
+  }, []);
+  const handleRemoveFromUnavailable = useCallback((channelId: string) => setUnavailableChannelIds((prev) => prev.filter((id) => id !== channelId)), []);
   const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
   const dismissedChannelSet = useMemo(() => new Set(dismissedChannelIds), [dismissedChannelIds]);
 
@@ -196,6 +208,8 @@ export default function App() {
     setFavoriteIds(profile.favorites);
     setRecentIds(profile.recent);
     setDismissedChannelIds(profile.dismissedChannelIds ?? []);
+    setUnavailableChannelIds(profile.unavailableChannelIds ?? []);
+    setUnavailablePinHash(profile.unavailablePinHash ?? DEFAULT_UNAVAILABLE_PIN_HASH);
     setCustomPlaylists(profile.customPlaylists);
     setSelectedCountries(profile.settings.defaultCountries);
     setSearchQuery('');
@@ -218,6 +232,8 @@ export default function App() {
     setFavoriteIds([]);
     setRecentIds([]);
     setDismissedChannelIds([]);
+    setUnavailableChannelIds([]);
+    setUnavailablePinHash(DEFAULT_UNAVAILABLE_PIN_HASH);
     setCustomPlaylists([]);
     setSelectedCountries([]);
     setSearchQuery('');
@@ -250,6 +266,8 @@ export default function App() {
       setFavoriteIds(fallback.favorites);
       setRecentIds(fallback.recent);
       setDismissedChannelIds(fallback.dismissedChannelIds ?? []);
+      setUnavailableChannelIds(fallback.unavailableChannelIds ?? []);
+      setUnavailablePinHash(fallback.unavailablePinHash ?? DEFAULT_UNAVAILABLE_PIN_HASH);
       setCustomPlaylists(fallback.customPlaylists);
       setSelectedCountries(fallback.settings.defaultCountries);
       setActiveSection('home');
@@ -362,6 +380,7 @@ export default function App() {
       setFavoriteIds(nextState.favorites);
       setRecentIds(nextState.recent);
       setDismissedChannelIds(nextState.dismissedChannelIds);
+      setUnavailableChannelIds(nextState.unavailableChannelIds ?? []);
       setSidebarCollapsed(nextState.sidebarCollapsed);
       return { ok: true };
     },
@@ -519,15 +538,15 @@ export default function App() {
 
   const discoverableChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(combinedChannels, {
+    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id)), {
       availableOnly: settings.showAvailableOnly,
       hasAvailabilityData: catalog.availability.loaded,
     });
-  }, [catalog, combinedChannels, settings.showAvailableOnly]);
+  }, [catalog, combinedChannels, settings.showAvailableOnly, unavailableSet]);
 
   const filteredChannels = useMemo(() => {
     if (!catalog) return [];
-    return filterChannels(combinedChannels, {
+    return filterChannels(combinedChannels.filter((channel) => !unavailableSet.has(channel.id)), {
       search: searchQuery,
       countries: selectedCountries,
       category: selectedCategory,
@@ -543,6 +562,7 @@ export default function App() {
     selectedCategory,
     settings.defaultLanguages,
     settings.showAvailableOnly,
+    unavailableSet,
   ]);
 
   const favoriteChannels = useMemo(() => {
@@ -556,10 +576,10 @@ export default function App() {
           ? { ...channel, sourceDisabled: true }
           : channel;
       })
-      .filter((ch): ch is PlayableChannel => Boolean(ch));
-  }, [catalog, allChannelById, customPlaylists, favoriteIds]);
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
+  }, [catalog, allChannelById, customPlaylists, favoriteIds, unavailableSet]);
 
-  const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length);
+  const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length - favoriteIds.filter((id) => unavailableSet.has(id)).length);
 
   const handleClearUnavailableFavorites = useCallback(() => {
     const availableIds = new Set(favoriteChannels.map((channel) => channel.id));
@@ -589,21 +609,21 @@ export default function App() {
     if (!catalog) return [];
     const list = recentIds
       .map((id) => combinedChannelById.get(id))
-      .filter((ch): ch is PlayableChannel => Boolean(ch));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
     return availabilityFilterActive
       ? list.filter((ch) => ch.hasOnlineStream || ch.isCustom)
       : list;
-  }, [catalog, combinedChannelById, recentIds, availabilityFilterActive]);
+  }, [catalog, combinedChannelById, recentIds, availabilityFilterActive, unavailableSet]);
 
   const recommendationCandidates = useMemo(
-    () => discoverableChannels.filter((channel) => !dismissedChannelIds.includes(channel.id)),
-    [discoverableChannels, dismissedChannelIds]
+    () => discoverableChannels.filter((channel) => !dismissedChannelIds.includes(channel.id) && !unavailableSet.has(channel.id)),
+    [discoverableChannels, dismissedChannelIds, unavailableSet]
   );
 
   const featuredChannel = useMemo(() => {
     if (!catalog) return null;
-    return pickFeaturedChannel(sortChannelsForHome(discoverableChannels.filter((channel) => !dismissedChannelSet.has(channel.id))), recentIds, favoriteIds);
-  }, [catalog, discoverableChannels, recentIds, favoriteIds, dismissedChannelSet]);
+    return pickFeaturedChannel(sortChannelsForHome(discoverableChannels.filter((channel) => !dismissedChannelSet.has(channel.id) && !unavailableSet.has(channel.id))), recentIds, favoriteIds);
+  }, [catalog, discoverableChannels, recentIds, favoriteIds, dismissedChannelSet, unavailableSet]);
 
   const recommendedChannels = useMemo(() => {
     if (!catalog) return [];
@@ -611,7 +631,7 @@ export default function App() {
       countries: settings.defaultCountries,
       languages: settings.defaultLanguages,
     }));
-  }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages, dismissedChannelSet]);
+  }, [catalog, discoverableChannels, settings.defaultCountries, settings.defaultLanguages, dismissedChannelSet, unavailableSet]);
 
   const activeFilterSummary = useMemo(() => {
     const parts: string[] = [];
@@ -792,12 +812,24 @@ export default function App() {
               nowPlayingChannelId={isPlaybackPlaying ? activeChannelId : null}
               onPlay={handlePlayChannel}
               onToggleFavorite={handleToggleFavorite}
+              onAddToUnavailable={handleAddToUnavailable}
+              unavailableSet={unavailableSet}
               activeFilterSummary={activeFilterSummary}
               onResetFilters={handleResetFilters}
               showingAvailableOnly={availabilityFilterActive}
               onDisableAvailableOnly={() =>
                 handleUpdateSettings({ ...settings, showAvailableOnly: false })
               }
+            />
+          )}
+
+          {activeSection === 'unavailable' && (
+            <UnavailableView
+              channels={unavailableChannelIds.map((id) => allChannelById.get(id)).filter((channel): channel is PlayableChannel => Boolean(channel))}
+              pinHash={unavailablePinHash}
+              onChangePin={setUnavailablePinHash}
+              onRemove={handleRemoveFromUnavailable}
+              onPlay={(channel) => handlePlayChannel(channel, [channel])}
             />
           )}
 
@@ -827,6 +859,7 @@ export default function App() {
               favoriteIds={favoriteIds}
               recentIds={recentIds}
               dismissedChannels={dismissedChannelIds.map((id) => allChannelById.get(id)).filter((ch): ch is PlayableChannel => Boolean(ch))}
+              unavailableChannelIds={unavailableChannelIds}
               onRestoreDismissedChannel={handleRestoreDismissedChannel}
               sidebarCollapsed={sidebarCollapsed}
               focusProxyNonce={focusProxyNonce}

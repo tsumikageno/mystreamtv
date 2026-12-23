@@ -116,6 +116,8 @@ export interface HouseholdProfile {
   settings: UserSettings;
   customPlaylists: CustomPlaylist[];
   dismissedChannelIds: string[];
+  unavailableChannelIds?: string[];
+  unavailablePinHash?: string;
   createdAt: number;
   updatedAt: number;
 }
@@ -151,7 +153,7 @@ export interface LoadProgress {
   percent: number;
 }
 
-export type NavSection = 'home' | 'live' | 'favorites' | 'settings' | 'about';
+export type NavSection = 'home' | 'live' | 'favorites' | 'unavailable' | 'settings' | 'about';
 
 export interface UserSettings {
   defaultCountries: string[];

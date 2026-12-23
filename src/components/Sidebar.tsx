@@ -36,6 +36,7 @@ import {
   Tv2,
   Compass,
   Podcast,
+  Lock,
 } from 'lucide-react';
 import type { NavSection, RawCategory } from '../types/iptv';
 import { BrandLogo } from './BrandLogo';

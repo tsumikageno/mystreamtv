@@ -76,6 +76,8 @@ export const TopBar: React.FC<TopBarProps> = ({
         ? 'Live TV'
         : activeSection === 'favorites'
           ? 'Favorites'
+          : activeSection === 'unavailable'
+          ? 'Unavailable'
           : activeSection === 'about'
             ? 'About'
             : 'Settings';

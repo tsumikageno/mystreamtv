@@ -13,6 +13,8 @@ interface LiveTvViewProps {
   nowPlayingChannelId: string | null;
   onPlay: (channel: PlayableChannel, queue: PlayableChannel[]) => void;
   onToggleFavorite: (channelId: string) => void;
+  onAddToUnavailable?: (channelId: string) => void;
+  unavailableSet?: Set<string>;
   activeFilterSummary: string | null;
   onResetFilters: () => void;
   showingAvailableOnly?: boolean;
@@ -27,6 +29,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
   nowPlayingChannelId,
   onPlay,
   onToggleFavorite,
+  onAddToUnavailable,
+  unavailableSet,
   activeFilterSummary,
   onResetFilters,
   showingAvailableOnly = false,
@@ -143,6 +147,8 @@ export const LiveTvView: React.FC<LiveTvViewProps> = ({
                 isFavorite={favoriteSet.has(channel.id)}
                 onPlay={(ch) => onPlay(ch, channels)}
                 onToggleFavorite={onToggleFavorite}
+                onAddToUnavailable={onAddToUnavailable}
+                isUnavailable={unavailableSet?.has(channel.id) ?? false}
               />
             ))}
           </div>

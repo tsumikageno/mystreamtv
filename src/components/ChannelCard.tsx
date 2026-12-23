@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, Star } from 'lucide-react';
+import { Play, Star, Lock } from 'lucide-react';
 import type { PlayableChannel } from '../types/iptv';
 import { ChannelLogo } from './ChannelLogo';
 
@@ -10,6 +10,8 @@ interface ChannelCardProps {
   onToggleFavorite: (channelId: string) => void;
   layout?: 'grid' | 'row';
   isNowPlaying?: boolean;
+  onAddToUnavailable?: (channelId: string) => void;
+  isUnavailable?: boolean;
 }
 
 export const ChannelCard: React.FC<ChannelCardProps> = ({
@@ -19,6 +21,8 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
   onToggleFavorite,
   layout = 'grid',
   isNowPlaying = false,
+  onAddToUnavailable,
+  isUnavailable = false,
 }) => {
   const primaryCategory = channel.categoryNames[0] || 'General';
   const streamCountLabel =
@@ -107,6 +111,11 @@ export const ChannelCard: React.FC<ChannelCardProps> = ({
         </span>
       )}
 
+      {onAddToUnavailable && !isUnavailable && (
+        <button type="button" onClick={() => onAddToUnavailable(channel.id)} data-tv-focusable="true" aria-label={`Move ${channel.name} to Unavailable`} title="Move to Unavailable" className="absolute bottom-2 right-2 z-10 min-h-11 min-w-11 p-2 rounded-xl text-[#A1A1AA] hover:text-amber-300 hover:bg-black/60 focus-visible:ring-2 focus-visible:ring-cyan-400">
+          <Lock className="w-4 h-4" aria-hidden="true" />
+        </button>
+      )}
       <button
         type="button"
         onClick={() => onToggleFavorite(channel.id)}

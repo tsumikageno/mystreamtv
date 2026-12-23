@@ -37,7 +37,6 @@ import {
   Compass,
 } from 'lucide-react';
 import type { NavSection, RawCategory } from '../types/iptv';
-import { sortCategoriesForFilterBar } from '../lib/iptvData';
 import { BrandLogo } from './BrandLogo';
 
 interface SidebarProps {
@@ -132,7 +131,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
   onCloseMobile,
 }) => {
   const orderedCategories = useMemo(
-    () => sortCategoriesForFilterBar(categories),
+    () =>
+      [...categories].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, {
+          sensitivity: 'base',
+          numeric: true,
+        })
+      ),
     [categories]
   );
 

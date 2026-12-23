@@ -27,6 +27,7 @@ export interface CurrentAppState {
   favorites: string[];
   recent: string[];
   dismissedChannelIds: string[];
+  unavailableChannelIds?: string[];
   sidebarCollapsed: boolean;
   customPlaylists: CustomPlaylist[];
 }

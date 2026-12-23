@@ -577,7 +577,7 @@ export default function App() {
           ? { ...channel, sourceDisabled: true }
           : channel;
       })
-      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id) && !dismissedChannelSet.has(ch.id)));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
   }, [catalog, allChannelById, customPlaylists, favoriteIds, unavailableSet]);
 
   const unavailableFavoriteCount = Math.max(0, favoriteIds.length - favoriteChannels.length - favoriteIds.filter((id) => unavailableSet.has(id)).length);
@@ -610,7 +610,7 @@ export default function App() {
     if (!catalog) return [];
     const list = recentIds
       .map((id) => combinedChannelById.get(id))
-      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id)));
+      .filter((ch): ch is PlayableChannel => Boolean(ch && !unavailableSet.has(ch.id) && !dismissedChannelSet.has(ch.id)));
     return availabilityFilterActive
       ? list.filter((ch) => ch.hasOnlineStream || ch.isCustom)
       : list;
